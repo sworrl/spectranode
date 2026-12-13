@@ -1,0 +1,7 @@
+# No domain (CADDY_MODE=local): plain HTTP to the console on port 80, as on
+# a fresh install. Set SN_DOMAIN, CF_API_TOKEN and CADDY_MODE=public for HTTPS.
+:80 {
+	reverse_proxy console:8080 {
+		flush_interval -1
+	}
+}

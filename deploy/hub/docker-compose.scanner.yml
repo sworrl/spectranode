@@ -1,0 +1,38 @@
+# Speech-to-text for scanner clips on the hub (compose override).
+#   docker compose -f docker-compose.yml -f docker-compose.scanner.yml up -d --build whisper
+# The node's scanner posts finished clips to http://<hub>:8178/inference.
+services:
+  whisper:
+    cpus: ${SN_CPUS_WHISPER:-2}   # keep whisper from starving the radios (it wedged a dongle at load 98)
+    cpu_shares: 256
+    build: { context: ../../docker/scanner, dockerfile: whisper.Dockerfile }
+    restart: unless-stopped
+    ports: ["8178:8080"]
+    volumes: ["whisper-models:/models"]
+    environment:
+      WHISPER_MODEL: ${WHISPER_MODEL:-base.en}
+      WHISPER_THREADS: ${WHISPER_THREADS:-3}
+
+  # A larger model for re-transcribing cleaned weak clips only (scanner
+  # cleanup.go, CLEANUP_WHISPER_URL): one clip at a time, when the live queue
+  # is empty, never near a pass. On the 147.330 net clips small.en read the
+  # net preamble and the node numbers where base.en read fragments
+  # (docs/research/weak-fm-voice.md). Live traffic stays on `whisper`.
+  # Not started by default (memory: ~0.9 GB resident). Run it for a batch:
+  #   docker compose -f docker-compose.yml -f docker-compose.scanner.yml --profile cleanup up -d whisper-clean
+  # and stop it after; without it the clean-up uses the live server.
+  whisper-clean:
+    profiles: ["cleanup"]
+    cpus: ${SN_CPUS_WHISPER_CLEAN:-1.5}
+    cpu_shares: 128
+    mem_limit: ${SN_MEM_WHISPER_CLEAN:-1200m}  # small.en needs ~0.9 GB; the VM has no swap, so this one dies before the VM stalls
+    build: { context: ../../docker/scanner, dockerfile: whisper.Dockerfile }
+    restart: unless-stopped
+    ports: ["8179:8080"]
+    volumes: ["whisper-models:/models"]
+    environment:
+      WHISPER_MODEL: ${WHISPER_CLEAN_MODEL:-small.en}
+      WHISPER_THREADS: ${WHISPER_CLEAN_THREADS:-2}
+
+volumes:
+  whisper-models:

@@ -1,0 +1,206 @@
+/* On the 8's: the WeatherStar 4000 look from the author's On the 8's app,
+   for the top banner, the weather bar under it and the weather page.
+   Colours are sampled from the ws4kp background graphics (ot8/CREDITS.txt).
+   The banner and weather panels are "screens", so they keep their own
+   colours in light and dark themes, like the weather hero already does. */
+@font-face { font-family: 'Star4000'; font-style: normal; font-weight: 400; font-display: swap; unicode-range: U+0020-007E, U+00A0, U+00B0, U+00B7; src: url(ot8/fonts/Star4000.woff2) format('woff2'); }
+@font-face { font-family: 'Star4000 Small'; font-style: normal; font-weight: 400; font-display: swap; unicode-range: U+0020-007E, U+00A0, U+00B0, U+00B7; src: url(ot8/fonts/Star4000-Small.woff2) format('woff2'); }
+@font-face { font-family: 'Star4000 Large'; font-style: normal; font-weight: 400; font-display: swap; unicode-range: U+0020-007E, U+00A0, U+00B0, U+00B7; src: url(ot8/fonts/Star4000-Large.woff2) format('woff2'); }
+:root {
+  --ot8-purple: #1c0a57; --ot8-purple-2: #2a1470;
+  --ot8-band: linear-gradient(180deg, #b05a08 0%, #a9530a 20%, #8c4230 55%, #66303f 80%, #4c2442 100%);
+  --ot8-blue: #212859; --ot8-blue-2: #233270; --ot8-edge: #2652b2;
+  --ot8-col: linear-gradient(180deg, #5851c8 0%, #3d39c8 35%, #1c1ac8 70%, #0202c8 100%);
+  --ot8-col-night: linear-gradient(180deg, #3b3596 0%, #26248f 45%, #0c0b86 100%);
+  --ot8-yellow: #ffff00; --ot8-hi: #ffe14a; --ot8-lo: #9fc0ff;
+  --ot8-shadow: 2px 2px 0 #000;
+  --ot8-font: 'Star4000', var(--mono);
+  --ot8-small: 'Star4000 Small', 'Star4000', var(--mono);
+  --ot8-large: 'Star4000 Large', 'Star4000', var(--display);
+}
+
+/* ---------- banner ---------- */
+/* The clock shows in every skin; the WeatherStar banner only in ot8. */
+.ot8-mark { flex: none; display: none; align-items: center; height: 100%; padding: 0 4px 0 10px; }
+.ot8-mark img { height: 30px; width: auto; display: block; filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, .5)); }
+.ot8-clock { flex: none; display: grid; justify-items: end; align-content: center; gap: 3px; padding: 0 12px 0 8px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ot8-clock .ot8-t { font: 600 14px/1 var(--font-ui); }
+.ot8-clock .ot8-d { font: 600 10px/1 var(--font-ui); color: var(--dim); letter-spacing: .04em; }
+:root[data-skin="ot8"] .top { gap: 0; border-bottom: 1px solid #0b0330; color: #fff; box-shadow: 0 1px 0 rgba(38, 82, 178, .55); }
+/* faint scanlines; static, so nothing for reduced motion to stop */
+:root[data-skin="ot8"] .top::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(0, 0, 0, .13) 0 1px, transparent 1px 3px); }
+:root[data-skin="ot8"] .top .brand, :root[data-skin="ot8"] .top .pagetitle { align-self: stretch; height: auto; margin-top: 5px; background: var(--ot8-band); }
+:root[data-skin="ot8"] .top .brand { border-right: 0; color: #fff; }
+:root[data-skin="ot8"] .top .brand span { font: 400 20px/1 var(--ot8-font); text-transform: none; letter-spacing: 0; text-shadow: var(--ot8-shadow); }
+:root[data-skin="ot8"] .top .brand img { filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, .6)); }
+:root[data-skin="ot8"] .top .pagetitle { display: flex; align-items: center; padding: 0 46px 0 14px; font: 400 22px/1 var(--ot8-font); color: var(--ot8-yellow); text-transform: none; letter-spacing: 0;
+  text-shadow: var(--ot8-shadow); clip-path: polygon(0 0, 100% 0, calc(100% - 36px) 100%, 0 100%); }
+:root[data-skin="ot8"] .ot8-clock { gap: 3px; padding: 0 14px 0 8px; color: #fff; text-shadow: var(--ot8-shadow); }
+:root[data-skin="ot8"] .ot8-clock .ot8-t { font: 400 19px/1 var(--ot8-font); letter-spacing: .02em; }
+:root[data-skin="ot8"] .ot8-clock .ot8-d { font: 400 13px/1 var(--ot8-font); color: #d9d2ff; letter-spacing: .02em; }
+:root[data-skin="ot8"] .top .topright { margin-left: 2px; }
+:root[data-skin="ot8"] .top .themebtn, :root[data-skin="ot8"] .top .gfxbadge, :root[data-skin="ot8"] .top .netbadge, :root[data-skin="ot8"] .top .alertbell { color: #e9e4ff; border-color: rgba(255, 255, 255, .26); background: rgba(8, 2, 36, .38); }
+:root[data-skin="ot8"] .top .themebtn:hover, :root[data-skin="ot8"] .top .gfxbadge:hover, :root[data-skin="ot8"] .top .netbadge:hover, :root[data-skin="ot8"] .top .alertbell:hover { color: #fff; border-color: rgba(255, 255, 255, .6); }
+:root[data-skin="ot8"] .top .netbadge.off { color: var(--ot8-hi); border-color: rgba(255, 225, 74, .5); }
+:root[data-skin="ot8"] .top .conn { color: #cfc8f0; }
+:root[data-skin="ot8"] .top :focus-visible { box-shadow: 0 0 0 2px var(--ot8-yellow); }
+@media (min-width: 1180px) { :root[data-skin="ot8"] .ot8-mark { display: flex; } }
+@media (max-width: 900px) and (min-width: 641px) { :root[data-skin="ot8"] .top .pagetitle { padding-left: 16px; } }
+@media (max-width: 640px) {
+  :root[data-skin="ot8"] .top .brand { padding-right: 4px; }
+  :root[data-skin="ot8"] .top .pagetitle { font-size: 19px; padding: 0 34px 0 6px; clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 100%, 0 100%); }
+  .ot8-clock, :root[data-skin="ot8"] .ot8-clock { padding: 0 6px 0 2px; }
+  :root[data-skin="ot8"] .ot8-clock .ot8-t { font-size: 17px; }
+  .ot8-clock .ot8-ss, .ot8-clock .ot8-d { display: none; }
+  :root[data-skin="ot8"] .top .topright { margin-left: 0; }
+}
+@media (max-width: 359px) { .ot8-clock { display: none; } }
+
+/* ---------- weather bar (every screen but Weather) ---------- */
+.ot8-bar { container-type: inline-size; position: relative; margin: 0 0 16px; color: #fff; background: var(--ot8-blue); border: 1px solid #0d1238; border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px var(--ot8-edge), inset 0 0 10px rgba(38, 82, 178, .45); font-family: var(--ot8-font); text-shadow: var(--ot8-shadow); overflow: hidden; }
+.ot8-bar a { color: inherit; text-decoration: none; }
+.ot8-bar .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ot8-row { display: flex; align-items: center; gap: 14px; padding: 5px 6px 5px 8px; min-height: 58px; min-width: 0; }
+.ot8-now { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 0 1 auto; padding: 2px 6px 2px 2px; border-radius: var(--radius-sm); }
+.ot8-now:hover, .ot8-now:focus-visible { background: rgba(255, 255, 255, .07); }
+.ot8-temp { display: flex; align-items: flex-start; font: 400 38px/1 var(--ot8-large); flex: none; }
+.ot8-temp b { font-weight: 400; font-variant-numeric: tabular-nums; }
+.ot8-temp i { font-style: normal; font-size: 24px; margin-left: 1px; }
+.ot8-cond { display: grid; gap: 4px; min-width: 0; }
+.ot8-cond b { font-weight: 400; font-size: 17px; line-height: 1; text-transform: capitalize; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ot8-cond small, .ot8-fresh { font: 400 13px/1.1 var(--ot8-font); color: #c9d4ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 1px 1px 0 #000; }
+.ot8-fresh.stale { color: var(--ot8-hi); }
+.ot8-fresh.old { color: #ffb4a6; }
+.ot8-bar.stale .ot8-temp, .ot8-bar.old .ot8-temp { opacity: .72; }
+.ot8-bar.old .ot8-now .ot8-ic { filter: grayscale(.6); }
+.ot8-stats { display: flex; gap: 14px; flex: none; }
+.ot8-stats > span { display: grid; gap: 3px; }
+.ot8-stats small, .ot8-p small, .ot8-kv small, .ot8-panel h3 { font: 400 13px/1 var(--ot8-font); color: var(--ot8-yellow); letter-spacing: .02em; }
+.ot8-stats b { font-weight: 400; font-size: 15px; line-height: 1; white-space: nowrap; }
+.ot8-mine b { color: #9ff0c4; }
+.ot8-next { display: flex; gap: 4px; flex: 1 1 auto; min-width: 0; justify-content: flex-end; overflow: hidden; }
+.ot8-p { display: grid; justify-items: center; gap: 2px; min-width: 64px; padding: 3px 6px; border: 1px solid #141414; border-radius: 2px; background: var(--ot8-col); }
+.ot8-p.night { background: var(--ot8-col-night); }
+.ot8-p:hover, .ot8-p:focus-visible { outline: 1px solid var(--ot8-yellow); }
+.ot8-p small { white-space: nowrap; max-width: 92px; overflow: hidden; text-overflow: ellipsis; text-transform: none; }
+.ot8-p b { font: 400 15px/1 var(--ot8-large); }
+.ot8-bar .hi, .ot8-panel .hi { color: var(--ot8-hi); } .ot8-bar .lo, .ot8-panel .lo { color: var(--ot8-lo); }
+.ot8-more { flex: none; align-self: stretch; width: 40px; min-height: 40px; display: grid; place-items: center; margin-left: auto; padding: 0; border: 0; border-left: 1px solid rgba(255, 255, 255, .14); background: transparent; color: #fff; cursor: pointer; border-radius: 0; }
+.ot8-more:hover { background: rgba(255, 255, 255, .07); }
+.ot8-chev { width: 10px; height: 10px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .2s var(--ease); filter: drop-shadow(1px 1px 0 #000); }
+.ot8-bar.open .ot8-chev { transform: translateY(2px) rotate(225deg); }
+.ot8-bar.empty .ot8-row { min-height: 50px; }
+
+/* the icon box: GIFs keep their own shape inside a fixed square */
+.ot8-ic { --s: 48px; flex: none; display: inline-grid; place-items: center; width: var(--s); height: calc(var(--s) * .82); vertical-align: middle; }
+.ot8-ic img { width: 100% !important; height: 100% !important; max-width: none; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, .35)); }
+.ot8-ic.moon { height: var(--s); }
+
+/* alerts: a slow glow, never a strobe; still for reduced motion */
+.ot8-alerts { display: grid; gap: 1px; background: #0d1238; }
+.ot8-alert { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; width: 100%; padding: 7px 12px; border: 0; text-align: left; cursor: pointer; color: #fff; font: 400 15px/1.15 var(--ot8-font); text-shadow: var(--ot8-shadow);
+  background: #8a1410; animation: ot8-glow 2.4s ease-in-out infinite alternate; }
+.ot8-alert b { font-weight: 400; color: var(--ot8-yellow); text-transform: uppercase; }
+.ot8-alert small { font: 400 13px var(--ot8-font); color: #ffd8d2; margin-left: auto; }
+@keyframes ot8-glow { from { background: #8a1410; } to { background: #a01c14; } }
+.ot8-bar.still .ot8-alert { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ot8-alert { animation: none; } .ot8-chev { transition: none; } }
+
+/* expanded */
+.ot8-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 1px; background: #0d1238; border-top: 1px solid #0d1238; }
+.ot8-panel > section { background: var(--ot8-blue-2); padding: 10px 12px 12px; min-width: 0; }
+.ot8-panel h3 { margin: 0 0 8px; font-size: 12px; }
+.ot8-kvs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+.ot8-kv { display: grid; gap: 3px; min-width: 0; }
+.ot8-kv b { font-weight: 400; font-size: 15px; line-height: 1.1; overflow-wrap: anywhere; }
+.ot8-src, .ot8-none { margin: 10px 0 0; font: 400 13.5px/1.4 var(--font-body); color: #c9d4ff; text-shadow: 1px 1px 0 #000; }
+.ot8-sens, .ot8-fcl { display: grid; gap: 4px; }
+.ot8-sen, .ot8-fcp { display: grid; gap: 2px 8px; width: 100%; text-align: left; padding: 6px 8px; border: 1px solid rgba(255, 255, 255, .1); border-radius: 2px; background: rgba(0, 0, 0, .18); color: #fff; cursor: pointer;
+  font: 400 14px/1.15 var(--ot8-font); text-shadow: var(--ot8-shadow); min-width: 0; }
+.ot8-sen:hover, .ot8-fcp:hover, .ot8-sen:focus-visible, .ot8-fcp:focus-visible { border-color: var(--ot8-yellow); }
+.ot8-sen small, .ot8-fcp small { font: 400 13px/1.35 var(--font-body); color: #c9d4ff; text-shadow: 1px 1px 0 #000; }
+.ot8-sen b { font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ot8-fcp { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+.ot8-fcp b { font-weight: 400; color: var(--ot8-yellow); }
+.ot8-fcp > span { font: 400 16px var(--ot8-large); }
+.ot8-fcp small { grid-column: 2 / -1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ot8-moonrow { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.ot8-moonrow span { display: grid; gap: 3px; min-width: 0; }
+.ot8-moonrow b { font-weight: 400; text-transform: capitalize; }
+.ot8-moonrow small { font: 400 13px/1.35 var(--font-body); color: #c9d4ff; text-shadow: 1px 1px 0 #000; }
+.ot8-go { display: inline-block; margin-top: 12px; padding: 6px 12px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 2px; background: var(--ot8-col); font-size: 14px; }
+.ot8-go:hover, .ot8-go:focus-visible { border-color: var(--ot8-yellow); }
+
+/* narrower bars drop the extras, widest first */
+@container (max-width: 1040px) { .ot8-row { gap: 10px; } .ot8-p:nth-child(n+4) { display: none; } }
+@container (max-width: 900px) { .ot8-p:nth-child(n+3) { display: none; } }
+@container (max-width: 760px) { .ot8-next { display: none; } }
+@container (max-width: 520px) {
+  .ot8-row { gap: 8px; min-height: 54px; }
+  .ot8-stats { display: none; }
+  .ot8-temp { font-size: 32px; }
+  .ot8-temp i { font-size: 20px; }
+  .ot8-cond b { font-size: 15px; }
+  .ot8-now { gap: 8px; flex: 1 1 auto; }
+  .ot8-now .ot8-ic { --s: 40px !important; }
+}
+@media (max-width: 640px) { .ot8-bar { margin-bottom: 12px; } }
+
+/* ---------- weather page: Current Conditions, Extended Forecast, Almanac ---------- */
+.ot8-band { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; min-width: 0; height: 40px; margin-top: 4px; padding: 0 44px 0 16px; width: fit-content; max-width: 100%;
+  background: var(--ot8-band); clip-path: polygon(0 0, 100% 0, calc(100% - 30px) 100%, 0 100%); text-shadow: var(--ot8-shadow); }
+.ot8-band-t { font: 400 22px/1 var(--ot8-font); color: var(--ot8-yellow); white-space: nowrap; }
+.ot8-band-s { font: 400 15px/1 var(--ot8-font); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#v-weather .wx-hero { background: var(--ot8-purple); }
+#v-weather .wx-temp { font: 400 80px/1 var(--ot8-large); letter-spacing: 0; text-shadow: 3px 3px 0 #000; margin-top: 10px; }
+#v-weather .wx-temp span { font-family: var(--ot8-font); }
+#v-weather .wx-sky { font: 400 22px/1.1 var(--ot8-font); text-transform: capitalize; letter-spacing: 0; text-shadow: var(--ot8-shadow); }
+#v-weather .wx-now-g .ot8-ic { --s: 112px !important; }
+#wx-fc { background: var(--ot8-blue); border-color: #0d1238; box-shadow: inset 0 0 0 1px var(--ot8-edge), inset 0 0 10px rgba(38, 82, 178, .45); color: #fff; padding-top: 0; overflow: hidden; }
+#wx-fc > h2 { margin: 4px 0 12px calc(-1 * var(--pad, 14px)); padding: 0 46px 0 16px; height: 38px; width: fit-content; max-width: calc(100% + var(--pad, 14px)); background: var(--ot8-band);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 30px) 100%, 0 100%); font: 400 20px/1 var(--ot8-font); color: var(--ot8-yellow); text-transform: none; letter-spacing: 0; text-shadow: var(--ot8-shadow); }
+#wx-fc > h2 .small, #wx-fc > h2 .h2link { font: 400 14px var(--ot8-font); color: #fff; text-shadow: 1px 1px 0 #000; }
+#wx-fc .pill { text-shadow: none; }
+#v-weather .wx-period { background: var(--ot8-col); border: 2px solid #141414; border-top: 2px solid #141414; border-radius: 2px; color: #fff; text-shadow: var(--ot8-shadow); justify-items: center; text-align: center; }
+#v-weather .wx-period.night { background: var(--ot8-col-night); border-top-color: #141414; }
+#v-weather .wx-period:hover, #v-weather .wx-period:focus-visible { border-color: var(--ot8-yellow); }
+#v-weather .wp-name { font: 400 17px/1.1 var(--ot8-font); color: var(--ot8-yellow); text-transform: none; }
+#v-weather .wx-period .wp-t .hi, #v-weather .wx-period .wp-t .lo { font: 400 32px/1 var(--ot8-large); }
+#v-weather .wx-period .wp-t .hi { color: var(--ot8-hi); } #v-weather .wx-period .wp-t .lo { color: var(--ot8-lo); }
+#v-weather .wx-period .wp-text { font: 400 13.5px/1.4 var(--font-body); color: #eef1ff; text-shadow: 1px 1px 0 #000; }
+#v-weather .wx-period .wp-pop, #v-weather .wx-period .small.muted { font: 400 13px var(--ot8-font); color: #dfe6ff; }
+#v-weather .wx-period .ot8-ic { --s: 72px !important; }
+#v-weather .wx-reg .ot8-ic { --s: 34px !important; }
+.wx-pin .ot8-ic { --s: 30px !important; }
+.ot8-alm { background: var(--ot8-blue); border-color: #0d1238; box-shadow: inset 0 0 0 1px var(--ot8-edge), inset 0 0 10px rgba(38, 82, 178, .45); color: #fff; text-shadow: var(--ot8-shadow); }
+.ot8-alm > h2 { font: 400 18px/1 var(--ot8-font); color: var(--ot8-yellow); text-transform: none; letter-spacing: 0; text-shadow: var(--ot8-shadow); }
+.ot8-alm .pill { text-shadow: none; }
+.ot8-alm-sun { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin-bottom: 12px; }
+.ot8-alm-sun > div { display: grid; gap: 3px; }
+.ot8-alm-sun small { font: 400 13px/1 var(--ot8-font); color: var(--ot8-yellow); }
+.ot8-alm-sun b { font: 400 22px/1 var(--ot8-large); }
+.ot8-alm-now { display: flex !important; align-items: center; gap: 8px; font: 400 14px/1.3 var(--font-body); }
+.ot8-moons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.ot8-moon { display: grid; justify-items: center; gap: 4px; text-align: center; padding: 6px 2px; background: var(--ot8-col); border: 2px solid #141414; border-radius: 2px; min-width: 0; }
+.ot8-moon b { font: 400 15px/1 var(--ot8-font); color: var(--ot8-yellow); }
+.ot8-moon span:last-child { font: 400 13px/1.2 var(--ot8-font); }
+.ot8-alm .small.muted { color: #c9d4ff; text-shadow: none; margin: 10px 0 0; }
+@media (max-width: 640px) {
+  #v-weather .wx-temp { font-size: 62px; }
+  .ot8-band { height: 36px; }
+  .ot8-band-t { font-size: 19px; }
+  #v-weather .wx-period .ot8-ic { --s: 60px !important; }
+}
+@media (max-width: 380px) { .ot8-moon span:last-child { font-size: 11px; } .ot8-moons { gap: 4px; } }
+@media (forced-colors: active) { .top .pagetitle, .ot8-band, #wx-fc > h2 { clip-path: none; } .top::after { display: none; } }
+
+/* regional map pins (ot8RegionalPins): small crisp icons, temp beside */
+.ot8-pin-wrap { background: none; border: 0; }
+.ot8-pin { display: flex; align-items: center; gap: 4px; height: 100%; white-space: nowrap; pointer-events: auto; }
+.ot8-pin img { flex: none; display: block; image-rendering: pixelated; filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, .55)); }
+.ot8-pin b { font: 400 15px/1 var(--ot8-font); color: #fff; padding: 2px 4px 1px; border-radius: 2px; background: rgba(13, 18, 56, .84); box-shadow: inset 0 0 0 1px #2652b2; text-shadow: 1px 1px 0 #000; }
+.ot8-pin span { font: 400 13px/1 var(--ot8-font); color: #fff; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
+.ot8-pin-wrap:hover b, .ot8-pin-wrap:focus-visible b { box-shadow: inset 0 0 0 1px var(--ot8-yellow); }
+

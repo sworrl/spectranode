@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later. Test tooling: loads the module in a real
+     browser and decodes CHIRP test images. Served from a dir holding radio/ and chirp/. -->
+<meta charset="utf-8"><title>smoke</title>
+<pre id="out">running</pre>
+<script type="module">
+import { RadioProgrammer, serialSupport, toChirpCSV } from '../index.js';
+const out = {};
+try {
+  out.serial = serialSupport();
+  out.hasSerial = !!navigator.serial;
+  for (const [f, fam] of [['Baofeng_UV-5R.img'], ['Baofeng_UV-17Pro.img'], ['BTECH_UV-5X3.img'], ['Baofeng_UV-17.img', 'uv17']]) {
+    const rp = new RadioProgrammer();
+    const bytes = new Uint8Array(await (await fetch(`../../chirp/tests/images/${f}`)).arrayBuffer());
+    const r = rp.loadImage(bytes, fam ? { family: fam } : {});
+    const saved = rp.saveImage();
+    const again = new RadioProgrammer().loadImage(saved);
+    out[f] = { model: r.decoded.modelName, used: r.decoded.memories.filter(m => !m.empty).length, settings: Object.keys(r.decoded.settings).length,
+      settingErrors: Object.keys(r.decoded.settingErrors).length, reopen: again.model, csvLines: toChirpCSV(r.decoded.memories).split('\r\n').length };
+  }
+} catch (e) { out.error = e.stack || String(e); }
+document.getElementById('out').textContent = 'RESULT ' + JSON.stringify(out);
+</script>

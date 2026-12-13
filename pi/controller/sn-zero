@@ -1,0 +1,348 @@
+#!/usr/bin/python3
+"""sn-zero: boot Pi Zero 2 Ws with no SD card from the controller.
+
+Only the Zero 2 W: the image is 64-bit, and the original Zero / Zero W are
+ARMv6 (32-bit only), so they are not supported.
+
+How it works (the same idea as the ClusterHAT):
+  1. A Zero with no SD card falls back to USB device boot. Its boot ROM
+     shows up on the controller's USB as 0a5c:2763.
+  2. rpiboot (spectranode-usbboot.service) sends it bootcode.bin, then
+     serves start.elf, config.txt, kernel.img, the initramfs and the rest
+     over USB. With -o it serves them from
+     /srv/spectranode/usbboot/<usb port path>/, which is a link to that
+     Zero's own boot directory, so each USB port is one Zero.
+  3. The kernel loads dwc2 + g_ether from the initramfs, so the Zero's
+     DATA port becomes a USB Ethernet adapter. Its root filesystem is
+     NFS from /srv/spectranode/zero/<name> over that link.
+  4. On the controller the link is an ordinary ethernet interface;
+     NetworkManager "shared" mode gives it 10.55.N.1 and NATs the Zero to
+     the LAN (MQTT, apt).
+
+  sn-zero ports                 USB devices that look like a Zero, with port paths
+  sn-zero add NAME --port PATH  clone this system into a rootfs for a Zero on that port
+  sn-zero list
+  sn-zero remove NAME [--delete-files]
+  sn-zero prepare               (run by the service) bootcode.bin, exports, links
+"""
+
+import argparse
+import glob
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+sys.path.insert(0, "/opt/spectranode/pi/toolkit")
+from sntoolkit import apply, config  # noqa: E402
+
+SRV = "/srv/spectranode"
+ZDIR = f"{SRV}/zero"
+UDIR = f"{SRV}/usbboot"
+REG = "/etc/spectranode/zeros.json"
+EXPORTS = "/etc/exports.d/spectranode-zeros.exports"
+NMDIR = "/etc/NetworkManager/system-connections"
+
+# What not to copy from the controller into a Zero's root.
+EXCLUDES = ["/proc/*", "/sys/*", "/dev/*", "/run/*", "/tmp/*", "/srv/*", "/mnt/*", "/media/*",
+            "/lost+found", "/var/tmp/*", "/var/swap", "/var/cache/apt/archives/*.deb",
+            "/var/log/journal/*", "/var/lib/spectranode/*", "/etc/NetworkManager/system-connections/*",
+            "/etc/spectranode/zeros.json", "/etc/exports.d/*", "/home/*/.cache",
+            "/var/lib/docker/*", "/var/lib/containerd/*", "/var/lib/sn-docker.ext4"]
+
+
+def sh(*cmd, check=True, **kw):
+    print("+", " ".join(cmd))
+    return subprocess.run(cmd, check=check, **kw)
+
+
+def load_reg():
+    try:
+        with open(REG) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def save_reg(reg):
+    os.makedirs(os.path.dirname(REG), exist_ok=True)
+    with open(REG, "w") as f:
+        json.dump(reg, f, indent=2)
+
+
+def subnet():
+    try:
+        cfg, _ = config.load()
+        return cfg["controller"]["zero_subnet"]
+    except config.ConfigError:
+        return "10.55"
+
+
+def addrs(n):
+    s = subnet()
+    return f"{s}.{n}.1", f"{s}.{n}.2"  # controller side, Zero side
+
+
+def write(path, text, mode=0o644):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
+        f.write(text)
+    os.chmod(path, mode)
+
+
+def usb_ports():
+    """[(port path, what)] for Zeros on USB. The sysfs device name
+    (e.g. 1-1.3) is the same string rpiboot builds from libusb's bus and
+    port numbers, which is what -o looks up."""
+    out = []
+    for d in sorted(glob.glob("/sys/bus/usb/devices/*")):
+        name = os.path.basename(d)
+        if ":" in name:
+            continue
+        try:
+            v = open(f"{d}/idVendor").read().strip()
+            p = open(f"{d}/idProduct").read().strip()
+        except OSError:
+            continue
+        what = {("0a5c", "2763"): "Zero boot ROM, waiting for rpiboot",
+                ("0a5c", "2764"): "Zero running bootcode.bin",
+                ("0525", "a4a2"): "running Linux, USB Ethernet gadget"}.get((v, p))
+        if what:
+            out.append((name, what))
+    return out
+
+
+def kernel_zero(root):
+    """The image is 64-bit: the Zero 2 W boots kernel8.img (rpi-v8), and
+    auto_initramfs=1 pairs it with initramfs8. The original Zero / Zero W
+    (ARMv6) cannot run a 64-bit root and are not supported."""
+    vs = sorted(os.path.basename(p) for p in glob.glob(f"{root}/lib/modules/*-rpi-v8"))
+    if not vs:
+        sys.exit("no rpi-v8 (64-bit) kernel in the rootfs")
+    return vs[-1], "initramfs8"
+
+
+def chroot_run(root, *cmd):
+    if os.path.realpath(root) == "/":
+        return sh(*cmd)
+    binds = ["proc", "sys", "dev"]
+    for b in binds:
+        sh("mount", "--bind", f"/{b}", f"{root}/{b}")
+    try:
+        return sh("chroot", root, *cmd)
+    finally:
+        for b in reversed(binds):
+            sh("umount", "-l", f"{root}/{b}", check=False)
+
+
+def customize(root, name, idx):
+    """Turn a copy of the controller's root (at root) into a Zero's NFS
+    root: identity, cmdline/config.txt for USB boot, initramfs with the USB
+    Ethernet gadget, NetworkManager hands off usb0. The NFS path in the
+    cmdline is always ZDIR/name (where cmd_add puts it)."""
+    srv, zip_ = addrs(idx)
+    host_mac, dev_mac = apply.gadget_macs(name)
+    nfs_path = f"{ZDIR}/{name}"
+    # identity
+    write(f"{root}/etc/hostname", name + "\n")
+    hosts = [ln for ln in open(f"{root}/etc/hosts").read().splitlines() if not ln.startswith("127.0.1.1")]
+    write(f"{root}/etc/hosts", "\n".join(hosts + [f"127.0.1.1\t{name}", f"{srv}\tcontroller"]) + "\n")
+    write(f"{root}/etc/machine-id", "")
+    for f in glob.glob(f"{root}/etc/ssh/ssh_host_*"):
+        os.remove(f)
+    sh("ssh-keygen", "-A", "-f", root)
+    # Docker's overlay2 cannot live on NFS: /var/lib/docker is an ext4 file
+    # (sparse, so it only takes what it uses on the controller) on a loop device.
+    dimg = f"{root}/var/lib/sn-docker.ext4"
+    if not os.path.exists(dimg):
+        sh("truncate", "-s", "8G", dimg)
+        sh("mkfs.ext4", "-q", "-F", "-L", "sn-docker", dimg)
+    os.makedirs(f"{root}/var/lib/docker", exist_ok=True)
+    write(f"{root}/etc/fstab", "proc /proc proc defaults 0 0\n# / is NFS from the controller (see /proc/cmdline)\n"
+          "/var/lib/sn-docker.ext4 /var/lib/docker ext4 loop,nofail 0 2\n")
+    write(f"{root}/etc/systemd/system/docker.service.d/sn-nfsroot.conf",
+          "[Unit]\nRequiresMountsFor=/var/lib/docker\n")
+
+    # boot files: cmdline (NFS root over usb0), config.txt (USB device mode)
+    try:
+        cfg, _ = config.load()
+    except config.ConfigError:
+        cfg = config.loads("")
+    cc = cfg["network"]["country"]
+    # klibc nfsmount in the initramfs takes v3/tcp (not vers=3); Bookworm's
+    # NFS server has NFSv2 off, so v3 must be explicit.
+    cmdline = (f"console=tty1 root=/dev/nfs boot=nfs nfsroot={srv}:{nfs_path},v3,tcp rw "
+               f"ip={zip_}:{srv}:{srv}:255.255.255.0:{name}:usb0:off rootwait "
+               f"g_ether.host_addr={host_mac} g_ether.dev_addr={dev_mac} cfg80211.ieee80211_regdom={cc}")
+    write(f"{root}/boot/firmware/cmdline.txt", cmdline + "\n")
+    m = cfg["mqtt"]
+    toml = "\n".join([
+        "# Written by sn-zero on the controller. This Zero boots over USB; its",
+        f"# files live in {nfs_path} on the controller.",
+        "[node]", f'name = "{name}"', 'role = "zero-node"', f'timezone = "{cfg["node"]["timezone"]}"',
+        "[network]", f'country = "{cc}"',
+        "[mqtt]", f'url = "{m["url"]}"', f'username = "{m["username"]}"', f'password = "{m["password"]}"', f'prefix = "{m["prefix"]}"',
+        "[sensors]", "camera = true", 'dht = "off"', ""])
+    write(f"{root}/boot/firmware/spectranode.toml", toml)
+    # Same managed config.txt block the Zero's own spectranode-config would
+    # write (dwc2 peripheral etc.), so its first boot has nothing to change.
+    zc = config.loads(toml)
+    ap_ = apply.Applier(root=root)
+    ap_.boot_config(zc)
+    ap_.wifi(zc["network"])
+
+    # networking on the Zero: usb0 is configured by the kernel (ip=) and
+    # carries the root filesystem, so NetworkManager must leave it alone.
+    write(f"{root}/etc/NetworkManager/conf.d/10-sn-nfsroot.conf",
+          "[keyfile]\nunmanaged-devices=interface-name:usb0\n\n[main]\ndns=none\n")
+    if os.path.lexists(f"{root}/etc/resolv.conf"):
+        os.remove(f"{root}/etc/resolv.conf")
+    write(f"{root}/etc/resolv.conf", f"nameserver {srv}\n")
+
+    # initramfs with the USB gadget driver, so the kernel can reach NFS
+    with open(f"{root}/etc/initramfs-tools/modules") as f:
+        mods = f.read()
+    for mod in ("dwc2", "g_ether"):
+        if not re.search(rf"(?m)^{mod}\b", mods):
+            mods += f"{mod}\n"
+    write(f"{root}/etc/initramfs-tools/modules", mods)
+    conf = open(f"{root}/etc/initramfs-tools/initramfs.conf").read()
+    conf = re.sub(r"(?m)^MODULES=.*$", "MODULES=most", conf)
+    conf = re.sub(r"(?m)^BOOT=.*$", "BOOT=nfs", conf)
+    conf = re.sub(r"(?m)^#?\s*DEVICE=.*$", "DEVICE=usb0", conf)
+    write(f"{root}/etc/initramfs-tools/initramfs.conf", conf)
+    kv, irname = kernel_zero(root)
+    chroot_run(root, "update-initramfs", "-c" if not os.path.exists(f"{root}/boot/initrd.img-{kv}") else "-u", "-k", kv)
+    shutil.copy(f"{root}/boot/initrd.img-{kv}", f"{root}/boot/firmware/{irname}")
+
+    # controller-only services off, no swap file on NFS; the Zero runs its own
+    # spectranode-features (it picks the zero2 profile itself)
+    for unit in ("spectranode-usbboot.service", "nfs-server.service", "dphys-swapfile.service", "rpi-swap.service"):
+        for p in glob.glob(f"{root}/etc/systemd/system/*.wants/{unit}"):
+            os.remove(p)
+
+
+def cmd_add(a):
+    if not re.match(r"^[a-z0-9]([a-z0-9-]{0,30})$", a.name):
+        sys.exit("name: a-z, 0-9 and dashes")
+    reg = load_reg()
+    if a.name in reg and not a.force:
+        sys.exit(f"{a.name} exists; use --force to rebuild it (keeps nothing)")
+    used = {v["index"] for k, v in reg.items() if k != a.name}
+    idx = a.index or next(i for i in range(1, 250) if i not in used)
+    if any(v["port"] == a.port for k, v in reg.items() if k != a.name):
+        sys.exit(f"port {a.port} already belongs to another Zero")
+    srv, zip_ = addrs(idx)
+    root = f"{ZDIR}/{a.name}"
+    host_mac, dev_mac = apply.gadget_macs(a.name)
+    free = shutil.disk_usage("/").free / 1e9
+    if free < 3:
+        sys.exit(f"only {free:.1f} GB free; a Zero root needs about 2.5 GB")
+
+    print(f"== {a.name}: port {a.port}, {zip_} (controller side {srv})")
+    os.makedirs(root, exist_ok=True)
+    ex = sum((["--exclude", e] for e in EXCLUDES), [])
+    sh("rsync", "-aHAXx", "--numeric-ids", "--delete", *ex, "/", root + "/")
+    sh("rsync", "-aH", "--delete", "/boot/firmware/", f"{root}/boot/firmware/")
+    for d in ("proc", "sys", "dev", "run", "tmp"):
+        os.makedirs(f"{root}/{d}", exist_ok=True)
+    os.chmod(f"{root}/tmp", 0o1777)
+
+    customize(root, a.name, idx)
+
+    # controller side
+    write(f"{NMDIR}/sn-zero-{a.name}.nmconnection", "\n".join([
+        "[connection]", f"id=sn-zero-{a.name}", "type=ethernet", "autoconnect=true", "",
+        "[ethernet]", f"mac-address={host_mac}", "",
+        "[ipv4]", "method=shared", f"address1={srv}/24", "", "[ipv6]", "method=ignore", ""]), 0o600)
+    sh("nmcli", "connection", "reload", check=False)
+    reg[a.name] = {"index": idx, "port": a.port, "address": zip_, "controller": srv, "host_mac": host_mac}
+    save_reg(reg)
+    prepare()
+    print(f"\n{a.name} is ready. Plug its DATA micro-USB port (the one nearer the middle)")
+    print(f"into USB port {a.port}, no SD card. Then: ssh {zip_}   (journalctl -u spectranode-usbboot -f)")
+
+
+def prepare(*_):
+    os.makedirs(UDIR, exist_ok=True)
+    for f in ("bootcode.bin",):
+        src = f"/boot/firmware/{f}"
+        if os.path.exists(src):
+            shutil.copy(src, f"{UDIR}/{f}")
+    reg = load_reg()
+    for p in glob.glob(f"{UDIR}/*"):
+        if os.path.islink(p):
+            os.remove(p)
+    lines = []
+    for name, z in sorted(reg.items()):
+        os.symlink(f"{ZDIR}/{name}/boot/firmware", f"{UDIR}/{z['port']}")
+        lines.append(f"{ZDIR}/{name} {z['address']}(rw,sync,no_subtree_check,no_root_squash)")
+    write(EXPORTS, "\n".join(lines) + ("\n" if lines else ""))
+    subprocess.run(["exportfs", "-ra"], check=False)
+
+
+def cmd_ports(a):
+    ps = usb_ports()
+    if not ps:
+        print("No Zero on USB. Plug its DATA port in with no SD card; the boot ROM shows up within a second.")
+    reg = {v["port"]: k for k, v in load_reg().items()}
+    for path, what in ps:
+        print(f"{path:12} {what}{'  (' + reg[path] + ')' if path in reg else ''}")
+
+
+def cmd_list(a):
+    reg = load_reg()
+    if not reg:
+        print("no Zeros yet: sn-zero add NAME --port PATH")
+    for name, z in sorted(reg.items()):
+        print(f"{name:12} port {z['port']:10} {z['address']:15} {ZDIR}/{name}")
+
+
+def cmd_remove(a):
+    reg = load_reg()
+    z = reg.pop(a.name, None)
+    if not z:
+        sys.exit(f"no Zero named {a.name}")
+    save_reg(reg)
+    p = f"{NMDIR}/sn-zero-{a.name}.nmconnection"
+    if os.path.exists(p):
+        os.remove(p)
+    subprocess.run(["nmcli", "connection", "reload"], check=False)
+    prepare()
+    if a.delete_files:
+        shutil.rmtree(f"{ZDIR}/{a.name}", ignore_errors=True)
+    print(f"removed {a.name}" + ("" if a.delete_files else f"; its files are still in {ZDIR}/{a.name}"))
+
+
+def main():
+    if os.geteuid() != 0:
+        sys.exit("run with sudo")
+    ap = argparse.ArgumentParser(prog="sn-zero")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("add")
+    s.add_argument("name")
+    s.add_argument("--port", required=True, help="USB port path from: sn-zero ports (e.g. 1-1.3)")
+    s.add_argument("--index", type=int, help="subnet number N (10.55.N.x); default: next free")
+    s.add_argument("--force", action="store_true")
+    s.set_defaults(f=cmd_add)
+    sub.add_parser("ports").set_defaults(f=cmd_ports)
+    sub.add_parser("list").set_defaults(f=cmd_list)
+    sub.add_parser("prepare").set_defaults(f=prepare)
+    # test hook: customize an existing root in place (no rsync, no controller changes)
+    s = sub.add_parser("customize-root")
+    s.add_argument("root")
+    s.add_argument("name")
+    s.add_argument("--index", type=int, default=1)
+    s.set_defaults(f=lambda a: customize(a.root, a.name, a.index))
+    s = sub.add_parser("remove")
+    s.add_argument("name")
+    s.add_argument("--delete-files", action="store_true")
+    s.set_defaults(f=cmd_remove)
+    a = ap.parse_args()
+    a.f(a)
+
+
+if __name__ == "__main__":
+    main()

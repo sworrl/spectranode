@@ -1,0 +1,18 @@
+[Unit]
+Description=Apply spectranode.toml from the boot partition
+Documentation=file:/opt/spectranode/pi/README.md
+DefaultDependencies=no
+After=local-fs.target systemd-remount-fs.service
+Before=network-pre.target NetworkManager.service ssh.service userconfig.service spectranode-toolkit.service sysinit.target
+Wants=network-pre.target
+ConditionPathExists=|/boot/firmware/spectranode.toml
+ConditionPathExists=|/boot/spectranode.toml
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/spectranode-config
+StandardOutput=journal+console
+
+[Install]
+WantedBy=sysinit.target

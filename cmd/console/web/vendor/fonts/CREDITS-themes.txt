@@ -1,0 +1,44 @@
+Faces used by the console themes (theme-fonts.css, THEMES.md)
+
+Every file here is the Latin subset published by Fontsource (fontsource.org,
+npm @fontsource and @fontsource-variable, version 5.3.0) and is licensed
+under the SIL Open Font License 1.1. The licence text that came with each
+package sits beside it as OFL-<name>.txt.
+
+w95fa-latin-400.woff2           W95FA, Alina Sava (released with the W95 theme,
+                                also listed by FontsArena). OFL 1.1.       OFL-w95fa.txt
+vt323-latin-400.woff2           VT323, Copyright 2011 The VT323 Project Authors
+                                (Peter Hull).                               OFL-vt323.txt
+plexmono-latin-400/600.woff2    IBM Plex Mono, Copyright 2017 IBM Corp.     OFL-ibm-plex-mono.txt
+sharetechmono-latin-400.woff2   Share Tech Mono, Copyright 2012 Carrois Type
+                                Design, Ralph du Carrois.                   OFL-share-tech-mono.txt
+inter-v4-latin-var.woff2        Inter, Copyright 2016 The Inter Project
+                                Authors (Rasmus Andersson).                 OFL-inter.txt
+orbitron-latin-var.woff2        Orbitron, Copyright 2018 The Orbitron Project
+                                Authors (Matt McInerney, The League of
+                                Moveable Type).                             OFL-orbitron.txt
+spacegrotesk-latin-var.woff2    Space Grotesk, Copyright 2020 The Space
+                                Grotesk Project Authors (Florian Karsten).  OFL-space-grotesk.txt
+quicksand-latin-var.woff2       Quicksand, Copyright 2019 The Quicksand
+                                Project Authors (Andrew Paglinawan).        OFL-quicksand.txt
+courierprime-latin-400/700.woff2  Courier Prime, Copyright 2015 The Courier
+                                Prime Project Authors (Alan Dague-Greene,
+                                Quote-Unquote Apps).                        OFL-courier-prime.txt
+chakrapetch-latin-500/700.woff2 Chakra Petch, Copyright 2018 The Chakra Petch
+                                Project Authors (Cadson Demak).             OFL-chakra-petch.txt
+
+Already here before the theme pack: Atkinson Hyperlegible (Braille
+Institute, OFL-atkinson-hyperlegible.txt), Big Shoulders Display and
+JetBrains Mono (both OFL 1.1).
+
+Not bundled: Tahoma, Verdana, Trebuchet MS and MS Sans Serif. The Windows
+Me and XP themes name them first in their font stacks, so systems that
+have them use them; others fall back to DejaVu Sans or the system face.
+No Microsoft logos, wallpapers, icons or font files are included. The
+Windows themes are look-alikes drawn in CSS and inline SVG.
+
+Theme colours and ideas come from the author's own sites: falcontechnix.com
+(win95, winxp, rave, retro and unleashed modes), reviews.falcontechnix.com
+(glass buttons), the KVN AUST mirror wrapper (eleven themes and the Win98
+set), sat.falcontechnix (cyan, crimson, emerald, rainbow) and WanderMage
+(the Midnight theme and its topo texture).

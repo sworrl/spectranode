@@ -1,0 +1,50 @@
+[48;2;255;255;255m[0J[38;2;0;0;0m[38;2;0;0;0m[38;2;0;0;0m48000 samples per second.  16 bits per sample.  1 audio channels.
+1501964 audio bytes in file.  Duration = 15.6 seconds.
+Fix Bits level = 0
+[38;2;0;192;0mChannel 0: 1200 baud, AFSK 1200 & 2200 Hz, A, 48000 sample rate, Tx AX.25.
+[38;2;0;192;0m
+DECODED[1] 0:00.774 WB2OSZ-15 audio level = 54(14/14)     
+[38;2;0;192;0m[0] WB2OSZ-15>TEST:,The quick brown fox jumps over the lazy dog!  0001 of 0020
+[38;2;0;192;0m
+DECODED[2] 0:01.556 WB2OSZ-15 audio level = 59(14/14)     
+[38;2;0;192;0m[0] WB2OSZ-15>TEST:,The quick brown fox jumps over the lazy dog!  0002 of 0020
+[38;2;0;192;0m
+DECODED[3] 0:02.339 WB2OSZ-15 audio level = 64(14/14)     
+[38;2;0;192;0m[0] WB2OSZ-15>TEST:,The quick brown fox jumps over the lazy dog!  0003 of 0020
+[38;2;0;192;0m
+DECODED[4] 0:03.121 WB2OSZ-15 audio level = 70(15/15)     
+[38;2;0;192;0m[0] WB2OSZ-15>TEST:,The quick brown fox jumps over the lazy dog!  0004 of 0020
+[38;2;0;192;0m
+DECODED[5] 0:03.904 WB2OSZ-15 audio level = 74(15/15)     
+[38;2;0;192;0m[0] WB2OSZ-15>TEST:,The quick brown fox jumps over the lazy dog!  0005 of 0020
+[38;2;0;192;0m
+DECODED[6] 0:04.687 WB2OSZ-15 audio level = 79(16/16)     
+[38;2;0;192;0m[0] WB2OSZ-15>TEST:,The quick brown fox jumps over the lazy dog!  0006 of 0020
+[38;2;0;192;0m
+DECODED[7] 0:05.469 WB2OSZ-15 audio level = 86(15/16)     
+[38;2;0;192;0m[0] WB2OSZ-15>TEST:,The quick brown fox jumps over the lazy dog!  0007 of 0020
+[38;2;0;192;0m
+DECODED[8] 0:06.251 WB2OSZ-15 audio level = 91(15/17)     
+[38;2;0;192;0m[0] WB2OSZ-15>TEST:,The quick brown fox jumps over the lazy dog!  0008 of 0020
+[38;2;0;192;0m
+DECODED[9] 0:07.032 WB2OSZ-15 audio level = 96(16/16)     
+[38;2;0;192;0m[0] WB2OSZ-15>TEST:,The quick brown fox jumps over the lazy dog!  0009 of 0020
+[38;2;0;192;0m
+DECODED[10] 0:07.814 WB2OSZ-15 audio level = 103(16/17)     
+[38;2;0;192;0m[0] WB2OSZ-15>TEST:,The quick brown fox jumps over the lazy dog!  0010 of 0020
+[38;2;0;192;0m
+DECODED[11] 0:08.597 WB2OSZ-15 audio level = 107(16/18)     
+[38;2;0;192;0m[0] WB2OSZ-15>TEST:,The quick brown fox jumps over the lazy dog!  0011 of 0020
+[38;2;0;192;0m
+DECODED[12] 0:09.379 WB2OSZ-15 audio level = 112(18/17)     
+[38;2;0;192;0m[0] WB2OSZ-15>TEST:,The quick brown fox jumps over the lazy dog!  0012 of 0020
+[38;2;0;192;0m
+DECODED[13] 0:10.161 WB2OSZ-15 audio level = 117(17/17)     
+[38;2;0;192;0m[0] WB2OSZ-15>TEST:,The quick brown fox jumps over the lazy dog!  0013 of 0020
+[38;2;0;192;0m
+DECODED[14] 0:10.943 WB2OSZ-15 audio level = 124(19/17)     
+[38;2;0;192;0m[0] WB2OSZ-15>TEST:,The quick brown fox jumps over the lazy dog!  0014 of 0020
+[38;2;0;0;0m
+
+14 from noisy.wav
+14 packets decoded in 1.113 seconds.  14.1 x realtime

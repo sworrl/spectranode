@@ -1,0 +1,15 @@
+[Unit]
+Description=SpectraNode toolkit (sensors, OLED, camera, Pi health to MQTT)
+After=network-online.target spectranode-config.service
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/spectranode-toolkit
+Restart=always
+RestartSec=5
+StateDirectory=spectranode
+RuntimeDirectory=spectranode
+RuntimeDirectoryPreserve=yes
+
+[Install]
+WantedBy=multi-user.target

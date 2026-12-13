@@ -1,0 +1,6 @@
+#!/usr/bin/python3
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "toolkit"))
+sys.path.insert(0, "/opt/spectranode/pi/toolkit")
+from sntoolkit.features import main
+sys.exit(main())

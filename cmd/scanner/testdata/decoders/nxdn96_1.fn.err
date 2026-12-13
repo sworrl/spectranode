@@ -1,0 +1,95 @@
+ ██████╗  ██████╗██████╗     ███████╗███╗   ███╗███████╗
+ ██╔══██╗██╔════╝██╔══██╗    ██╔════╝████╗ ████║██╔════╝
+ ██║  ██║╚█████╗ ██║  ██║    █████╗  ██╔████╔██║█████╗  
+ ██║  ██║ ╚═══██╗██║  ██║    ██╔══╝  ██║╚██╔╝██║██╔══╝  
+ ██████╔╝██████╔╝██████╔╝    ██║     ██║ ╚═╝ ██║███████╗
+ ╚═════╝ ╚═════╝ ╚═════╝     ╚═╝     ╚═╝     ╚═╝╚══════╝
+Build Version: AW -128-NOTFOUND 
+MBElib Version: 1.3.4
+Decoding only NXDN 9600 baud frames.
+Notice: NXDN autodetect polarity disabled. 
+ Use -xn option if Inverted Signal expected.
+Writing + Appending Event History to file out/nxdn96_1.fn.events
+Audio In Device: nxdn96_1_48000.wav
+16:57:42 Sync: NXDN96  RDCH Voice         PF 1/4
+16:57:42 Sync: NXDN96  RDCH Data   RAN 40 PF 2/4 VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0 
+16:57:42 Sync: NXDN96  RDCH Voice  RAN 40 PF 3/4
+16:57:42 Sync: NXDN96  RDCH Data   RAN 40 PF 4/4 ALIAS (1/4) WM 3 VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0 
+16:57:42 Sync: NXDN96  RDCH Voice  RAN 40 PF 1/4
+16:57:42 Sync: NXDN96  RDCH Data   RAN 40 PF 2/4 VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0 
+16:57:42 Sync: NXDN96  RDCH Voice  RAN 40 PF 3/4
+16:57:42 Sync: NXDN96  RDCH Data   RAN 40 PF 4/4 VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0  VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0 
+16:57:42 Sync: NXDN96  RDCH Voice  RAN 40 PF 1/4
+16:57:42 Sync: NXDN96  RDCH Data   RAN 40 PF 2/4 VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0 
+16:57:42 Sync: NXDN96  RDCH Voice  RAN 40 PF 3/4
+16:57:42 Sync: NXDN96  RDCH Data   RAN 40 PF 4/4 ALIAS (2/4) WM 3 VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0 
+16:57:42 Sync: NXDN96  RDCH Voice  RAN 40 PF 1/4
+16:57:42 Sync: NXDN96  RDCH Data   RAN 40 PF 2/4 VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0 
+16:57:42 Sync: NXDN96  RDCH Voice  RAN 40 PF 3/4
+16:57:42 Sync: NXDN96  RDCH Data   RAN 40 PF 4/4 VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0  VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0 
+16:57:42 Sync: NXDN96  RDCH Voice  RAN 40 PF 1/4
+16:57:42 Sync: NXDN96  RDCH Data   RAN 40 PF 2/4 VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0 
+16:57:42 Sync: NXDN96  RDCH Voice  RAN 40 PF 3/4
+16:57:42 Sync: NXDN96  RDCH Data   RAN 40 PF 4/4 ALIAS (3/4) WM 3 VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0 
+16:57:42 Sync: NXDN96  RDCH Voice  RAN 40 PF 1/4
+16:57:42 Sync: NXDN96  RDCH Data   RAN 40 PF 2/4 VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0 
+16:57:42 Sync: NXDN96  RDCH Voice  RAN 40 PF 3/4
+16:57:42 Sync: NXDN96  RDCH Data   RAN 40 PF 4/4 VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0  VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0 
+16:57:42 Sync: NXDN96  RDCH Voice  RAN 40 PF 1/4
+16:57:42 Sync: NXDN96  RDCH Data   RAN 40 PF 2/4 VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0 
+16:57:42 Sync: NXDN96  RDCH Voice  RAN 40 PF 3/4
+16:57:42 Sync: NXDN96  RDCH Data   RAN 40 PF 4/4 ALIAS (4/4) WM 3 VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0 
+16:57:42 Sync: NXDN96  RDCH Voice  RAN 40 PF 1/4
+16:57:42 Sync: NXDN96  RDCH Data   RAN 40 PF 2/4 VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0 
+16:57:42 Sync: NXDN96  RDCH Voice  RAN 40 PF 3/4
+16:57:42 Sync: NXDN96  RDCH Data   RAN 40 PF 4/4 VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0  VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0 
+16:57:42 Sync: NXDN96  RDCH Voice  RAN 40 PF 1/4
+16:57:42 Sync: NXDN96  RDCH Data   RAN 40 PF 2/4 VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0 
+16:57:42 Sync: NXDN96  RDCH Voice  RAN 40 PF 3/4
+16:57:42 Sync: NXDN96  RDCH Data   RAN 40 PF 4/4 ALIAS (1/4) WM 3 VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0 
+16:57:42 Sync: NXDN96  RDCH Voice  RAN 40 PF 1/4
+16:57:42 Sync: NXDN96  RDCH Data   RAN 40 PF 2/4 VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0 
+16:57:42 Sync: NXDN96  RDCH Voice  RAN 40 PF 3/4
+16:57:42 Sync: NXDN96  RDCH Data   RAN 40 PF 4/4 VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0  VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0 
+16:57:42 Sync: NXDN96  RDCH Voice  RAN 40 PF 1/4
+16:57:42 Sync: NXDN96  RDCH Data   RAN 40 PF 2/4 VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0 
+16:57:42 Sync: NXDN96  RDCH Voice  RAN 40 PF 3/4
+16:57:42 Sync: NXDN96  RDCH Data   RAN 40 PF 4/4 ALIAS (2/4) WM 3 VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0 
+16:57:42 Sync: NXDN96  RDCH Voice  RAN 40 PF 1/4
+16:57:42 Sync: NXDN96  RDCH Data   RAN 40 PF 2/4 VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0 
+16:57:42 Sync: NXDN96  RDCH Voice  RAN 40 PF 3/4
+16:57:42 Sync: NXDN96  RDCH Data   RAN 40 PF 4/4 VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0  VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0 
+16:57:42 Sync: NXDN96  RDCH Voice  RAN 40 PF 1/4
+16:57:42 Sync: NXDN96  RDCH Data   RAN 40 PF 2/4 VCALL
+ Group Call - Half Duplex 9600bps/EHR (02) - Src=1203 - Dst/TG=0 
+16:57:42 Sync: NXDN96  RDCH Voice  RAN 40 PF 3

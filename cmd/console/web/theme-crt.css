@@ -1,0 +1,183 @@
+/* Skins: VHS Red, Phosphor, Matrix and Ghost, the CRT end of the eleven
+   KVN AUST mirror themes (nbvs-community.js THEMES). Base colours are the
+   mirror's; muted text is lifted to 4.5:1 or better on every panel. Each
+   gets its own type: VHS a tape-deck OSD (VT323) with a red/cyan colour
+   split on titles over Atkinson Hyperlegible copy, Phosphor IBM Plex Mono
+   with VT323 numbers, Matrix Share Tech Mono, Ghost Courier Prime with
+   every title doubled. Scanlines, the rolling band and glow live in
+   theme-pack.css and switch off in Settings, with reduced motion (the band
+   stops) and with more contrast (all of it goes). */
+
+/* ---------- VHS Red: found footage ---------- */
+html:root[data-skin="vhs"] {
+  color-scheme: dark;
+  --bg: #0d0d14; --panel: #161625; --panel-2: #1e1e30; --raised: #22223a;
+  --fg: #f0f0f5; --muted: #b0b0d0; --dim: #9696bc;
+  --line: #2a2a40; --line-2: #3e3e5e; --hairline: #2a2a40; --grid: transparent;
+  --accent: #ff5a48; --accent-fg: #12060a; --accent-2: #ff9a7a;
+  --ok: #6fe0a0; --warn: #ffc25a; --bad: #ff7a6a; --info: #8fc8ff; --globe-glow: #ff6b4a;
+  --font: 'Atkinson Hyperlegible', system-ui, sans-serif; --mono: 'IBM Plex Mono', ui-monospace, monospace; --display: 'VT323 UI', 'VT323', monospace;
+  --font-body: var(--font); --font-ui: var(--mono); --font-num: var(--display); --font-title: var(--display); --font-head: 'VT323 UI', var(--mono);
+  --lbl-font: var(--mono); --lbl-case: uppercase; --lbl-track: .08em;
+  --ttl-font: var(--display); --ttl-case: uppercase; --ttl-track: .08em; --ttl-weight: 400;
+  --num-weight: 400; --num-track: .02em;
+  --fs-body: 14px; --lh-body: 1.5;
+  --h2-size: 17px; --h2-weight: 400; --h2-case: uppercase; --h2-track: .1em; --h2-color: #ffffff;
+  --text-shadow: -1.5px 0 rgba(255, 40, 60, .7), 1.5px 0 rgba(0, 210, 255, .55); --title-shadow: -2px 0 rgba(255, 40, 60, .75), 2px 0 rgba(0, 210, 255, .6);
+  --glow: -2px 0 rgba(255, 40, 60, .75), 2px 0 rgba(0, 210, 255, .6), 0 0 8px rgba(255, 90, 72, .35);
+  --radius-sm: 1px; --radius: 2px; --radius-lg: 3px;
+  --top-bg: #12001c; --top-line: rgba(231, 76, 60, .35); --rail-bg: #0f0f1a;
+  --card-bg: #161625; --card-line: #2a2a40; --card-glow: 0 0 0 1px rgba(231, 76, 60, .08); --head-bg: linear-gradient(90deg, #22101e, #161625 70%);
+  --input-bg: #0d0d14; --scrim: rgba(5, 5, 10, .78); --scrim-2: rgba(5, 5, 10, .6); --popup-bg: #1e1e30; --popup-fg: #f0f0f5;
+  --screen-bg: #07070c; --screen-bg-2: #05050a; --screen-bg-3: #07070c; --screen-bg-4: #07070c; --screen-fg: #e8e8f0; --screen-fg-2: #e8e8f0; --screen-line: #3e3e5e;
+  --elev-2: 0 8px 20px -10px rgba(0, 0, 0, .8); --elev-3: 0 18px 44px -14px rgba(0, 0, 0, .9); --ring: 0 0 0 2px #ff5a48;
+  --chart-1: #ff5a48; --chart-2: #8fc8ff; --chart-3: #ffc25a; --chart-4: #6fe0a0; --chart-5: #d8a0ff; --chart-6: #ff9a7a;
+  --wf-stops: 0 #05050a, .24 #16102a, .44 #3a1240, .6 #8a1a2a, .72 #e74c3c, .86 #ff9a6a, 1 #fff4ee;
+  --map-filter: saturate(.65) contrast(1.15) sepia(.25) hue-rotate(-18deg) brightness(.9);
+  --roll: rgba(255, 255, 255, .045); --scan-a: .2;
+  --ot8-purple: #120a1e; --ot8-blue: #1a1428; --ot8-blue-2: #201832; --ot8-edge: #4a2a3a;
+  --ot8-band: linear-gradient(90deg, #5a0e1a, #2a0a20); --ot8-col: linear-gradient(180deg, #2c1a3a, #160d22); --ot8-col-night: linear-gradient(180deg, #1c1430, #0e0a1a);
+  --ot8-yellow: #ff9a7a; --ot8-hi: #ffc25a; --ot8-lo: #8fc8ff; --ot8-shadow: -1px 0 rgba(255, 40, 60, .6), 1px 0 rgba(0, 210, 255, .5);
+  --ot8-font: 'VT323 UI', var(--mono); --ot8-small: 'VT323 UI', var(--mono); --ot8-large: 'VT323', var(--display);
+}
+html:root[data-skin="vhs"] .top { background-image: linear-gradient(90deg, #0a0012, #160020, #0a0012); }
+html:root[data-skin="vhs"] body { background: radial-gradient(120% 80% at 50% 0%, #1a1028, #0d0d14 60%) fixed; }
+/* the deck's on-screen display: PLAY in front of the page name */
+html:root[data-skin="vhs"] .pagetitle::before { content: "\25B6\FE0E  PLAY  "; color: #ff5a48; letter-spacing: .1em; }
+html:root[data-skin="vhs"] .brand span::after { content: " \25CF"; color: #ff3b30; }
+@media (prefers-reduced-motion: no-preference) { html:root[data-skin="vhs"]:not([data-fx="off"]) .brand span::after { animation: vhs-rec 1.2s step-end infinite; } }
+@keyframes vhs-rec { 50% { opacity: 0; } }
+html:root[data-skin="vhs"] .card > h2:first-child, html:root[data-skin="vhs"] .card > .row.between:first-child h2 { color: #fff; }
+html:root[data-skin="vhs"] nav.rail a.on { border-left-color: #ff5a48; }
+html:root[data-skin="vhs"] .navgrp { font: 400 15px/1 'VT323 UI', var(--mono); color: #ff9a7a; letter-spacing: .12em; }
+html:root[data-skin="vhs"] .tile .v { font-size: 40px; }
+
+/* ---------- Phosphor: amber CRT ---------- */
+html:root[data-skin="phosphor"] {
+  color-scheme: dark;
+  --bg: #0c0800; --panel: #181000; --panel-2: #221800; --raised: #261b04;
+  --fg: #ffe6b8; --muted: #dcb478; --dim: #c49c60;
+  --line: #3a2a08; --line-2: #5a4210; --hairline: #3a2a08; --grid: transparent;
+  --accent: #ffb84d; --accent-fg: #1a1000; --accent-2: #ffd580;
+  --ok: #b6e86a; --warn: #ffd24a; --bad: #ff7a4a; --info: #ffd580; --globe-glow: #ffb84d;
+  --font: 'IBM Plex Mono', ui-monospace, monospace; --mono: 'IBM Plex Mono', ui-monospace, monospace; --display: 'VT323 UI', 'VT323', monospace;
+  --font-body: var(--font); --font-ui: var(--mono); --font-num: var(--display); --font-title: var(--display); --font-head: var(--mono);
+  --lbl-font: var(--mono); --lbl-case: uppercase; --lbl-track: .08em;
+  --ttl-font: var(--display); --ttl-case: uppercase; --ttl-track: .06em; --ttl-weight: 400;
+  --num-weight: 400; --num-track: .02em; --font-read: var(--font);
+  --fs-body: 13.5px; --lh-body: 1.55;
+  --h2-size: 11px; --h2-weight: 600; --h2-case: uppercase; --h2-track: .12em; --h2-color: #ffb84d;
+  --text-shadow: none; --title-shadow: 0 0 6px rgba(255, 184, 77, .45);
+  --glow: 0 0 2px rgba(255, 214, 140, .9), 0 0 9px rgba(255, 168, 50, .55);
+  --radius-sm: 0; --radius: 2px; --radius-lg: 2px;
+  --top-bg: #120c00; --top-line: #3a2a08; --rail-bg: #100a00;
+  --card-bg: #181000; --card-line: #3a2a08; --card-glow: inset 0 0 0 1px rgba(255, 184, 77, .06), 0 0 26px -14px rgba(255, 168, 50, .45); --head-bg: linear-gradient(90deg, #2a1c00, #181000 80%);
+  --input-bg: #0c0800; --scrim: rgba(8, 5, 0, .8); --scrim-2: rgba(8, 5, 0, .6); --popup-bg: #221800; --popup-fg: #ffe6b8;
+  --screen-bg: #080500; --screen-bg-2: #060400; --screen-bg-3: #080500; --screen-bg-4: #080500; --screen-fg: #ffe6b8; --screen-fg-2: #ffe6b8; --screen-line: #5a4210;
+  --elev-2: 0 8px 20px -10px rgba(0, 0, 0, .8); --elev-3: 0 18px 44px -14px rgba(0, 0, 0, .9); --ring: 0 0 0 2px #ffb84d;
+  --c-red: #ff7a4a; --c-amber: #ffb84d; --c-sun: #ffd24a; --c-sky: #ffe0a0; --c-green: #b6e86a; --c-blue: #ffd580;
+  --cat-station: #ffb84d; --cat-amateur: #e8d070; --cat-weather: #ffe0a0; --cat-visual: #ff9a5a; --cat-other: #c49c60;
+  --chart-1: #ffb84d; --chart-2: #ffe6b8; --chart-3: #ff7a4a; --chart-4: #b6e86a; --chart-5: #e8c070; --chart-6: #ff9a5a;
+  --wf-stops: 0 #050300, .25 #2a1500, .45 #6a3a00, .6 #b86a10, .75 #ffb84d, .9 #ffe0a0, 1 #fffaf0;
+  --map-filter: grayscale(1) sepia(1) saturate(2.6) hue-rotate(-6deg) brightness(.72) contrast(1.1);
+  --sov-floor: #c49c60; --sov-thr: #ff7a4a; --sov-peak: #ffe6b8; --sov-chan: #b6e86a; --sov-cross: #ffe6b8; --sov-bg: rgba(12, 8, 0, .85);
+  --roll: rgba(255, 184, 77, .05); --scan-a: .22;
+  --ot8-purple: #140c00; --ot8-blue: #1e1400; --ot8-blue-2: #241800; --ot8-edge: #6a4a10;
+  --ot8-band: linear-gradient(90deg, #4a3000, #221800); --ot8-col: linear-gradient(180deg, #3a2800, #1a1000); --ot8-col-night: linear-gradient(180deg, #241800, #100a00);
+  --ot8-yellow: #ffb84d; --ot8-hi: #ffd24a; --ot8-lo: #ffe6b8; --ot8-shadow: 0 0 6px rgba(255, 168, 50, .6);
+  --ot8-font: 'VT323 UI', var(--mono); --ot8-small: var(--mono); --ot8-large: 'VT323', var(--display);
+}
+html:root[data-skin="phosphor"] body { background: radial-gradient(110% 80% at 50% 45%, #1a1100, #0c0800 70%, #060400) fixed; color: var(--fg); }
+html:root[data-skin="phosphor"] .pagetitle::after { content: "\2588"; margin-left: .2em; color: #ffb84d; }
+@media (prefers-reduced-motion: no-preference) { html:root[data-skin="phosphor"]:not([data-fx="off"]) .pagetitle::after { animation: vhs-rec 1.1s step-end infinite; } }
+html:root[data-skin="phosphor"] nav.rail a { font-family: var(--mono); }
+html:root[data-skin="phosphor"] nav.rail a.on { color: #ffb84d; border-left-color: #ffb84d; }
+html:root[data-skin="phosphor"] .tile .v, html:root[data-skin="matrix"] .tile .v { font-size: 40px; }
+html:root[data-skin="phosphor"] :is(.ot8-bar, #wx-fc, .ot8-alm, .ot8-sen, .ot8-fcp, #v-weather .wx-period) { color: #ffe6b8; }
+
+/* ---------- Matrix: green phosphor ---------- */
+html:root[data-skin="matrix"] {
+  color-scheme: dark;
+  --bg: #000200; --panel: #050e05; --panel-2: #081408; --raised: #0a1a0a;
+  --fg: #c6ffd2; --muted: #6ee08a; --dim: #52c46e;
+  --line: #0f3a14; --line-2: #1c5a24; --hairline: #0f3a14; --grid: transparent;
+  --accent: #00ff41; --accent-fg: #001a06; --accent-2: #9dffb8;
+  --ok: #39ff6e; --warn: #e8ff4a; --bad: #ff5a5a; --info: #7dffe0; --globe-glow: #00ff41;
+  --font: 'Share Tech Mono', ui-monospace, monospace; --mono: 'Share Tech Mono', ui-monospace, monospace; --display: 'VT323 UI', 'VT323', monospace;
+  --font-body: var(--font); --font-ui: var(--mono); --font-num: var(--display); --font-title: var(--display); --font-head: var(--mono);
+  --lbl-font: var(--mono); --lbl-case: uppercase; --lbl-track: .1em;
+  --ttl-font: var(--display); --ttl-case: uppercase; --ttl-track: .1em; --ttl-weight: 400;
+  --num-weight: 400; --num-track: .02em;
+  --fs-body: 14px; --lh-body: 1.5;
+  --h2-size: 12px; --h2-weight: 400; --h2-case: uppercase; --h2-track: .16em; --h2-color: #00ff41;
+  --text-shadow: none; --title-shadow: 0 0 6px rgba(0, 255, 65, .5);
+  --glow: 0 0 2px rgba(180, 255, 200, .9), 0 0 10px rgba(0, 255, 65, .55);
+  --radius-sm: 0; --radius: 0; --radius-lg: 0;
+  --top-bg: #000400; --top-line: rgba(0, 255, 65, .25); --rail-bg: #000300;
+  --card-bg: #050e05; --card-line: rgba(0, 255, 65, .2); --card-glow: 0 0 22px -14px rgba(0, 255, 65, .5); --head-bg: linear-gradient(90deg, #0a200c, #050e05 80%);
+  --input-bg: #000200; --scrim: rgba(0, 4, 0, .82); --scrim-2: rgba(0, 4, 0, .6); --popup-bg: #081408; --popup-fg: #c6ffd2;
+  --screen-bg: #000300; --screen-bg-2: #000200; --screen-bg-3: #000300; --screen-bg-4: #000300; --screen-fg: #c6ffd2; --screen-fg-2: #c6ffd2; --screen-line: #1c5a24;
+  --elev-2: 0 8px 20px -10px rgba(0, 0, 0, .9); --elev-3: 0 18px 44px -14px #000; --ring: 0 0 0 2px #00ff41;
+  --c-red: #ff5a5a; --c-amber: #e8ff4a; --c-sun: #e8ff4a; --c-sky: #7dffe0; --c-green: #39ff6e; --c-blue: #7dffe0;
+  --cat-station: #e8ff4a; --cat-amateur: #00ff41; --cat-weather: #7dffe0; --cat-visual: #b8ff7a; --cat-other: #52c46e;
+  --chart-1: #00ff41; --chart-2: #c6ffd2; --chart-3: #e8ff4a; --chart-4: #7dffe0; --chart-5: #39c46e; --chart-6: #b8ff7a;
+  --wf-stops: 0 #000400, .3 #003a10, .55 #00a030, .75 #00ff41, .9 #b8ffc8, 1 #ffffff;
+  --map-filter: grayscale(1) sepia(1) hue-rotate(65deg) saturate(4) brightness(.55) contrast(1.2);
+  --sov-floor: #52c46e; --sov-thr: #e8ff4a; --sov-peak: #c6ffd2; --sov-chan: #39ff6e; --sov-cross: #c6ffd2; --sov-bg: rgba(0, 4, 0, .85);
+  --roll: rgba(0, 255, 65, .04); --scan-a: .25;
+  --ot8-purple: #000a02; --ot8-blue: #031203; --ot8-blue-2: #051a06; --ot8-edge: #0f5a1c;
+  --ot8-band: linear-gradient(90deg, #0a3a12, #041404); --ot8-col: linear-gradient(180deg, #08300e, #031203); --ot8-col-night: linear-gradient(180deg, #051e08, #020a02);
+  --ot8-yellow: #00ff41; --ot8-hi: #e8ff4a; --ot8-lo: #7dffe0; --ot8-shadow: 0 0 6px rgba(0, 255, 65, .6);
+  --ot8-font: 'VT323 UI', var(--mono); --ot8-small: var(--mono); --ot8-large: 'VT323', var(--display);
+}
+/* faint rain columns, still */
+html:root[data-skin="matrix"] body { background: repeating-linear-gradient(90deg, rgba(0, 255, 65, .03) 0 1px, transparent 1px 23px), linear-gradient(180deg, #000500, #000200 40%) fixed; }
+html:root[data-skin="matrix"] nav.rail a.on { color: #00ff41; border-left-color: #00ff41; }
+html:root[data-skin="matrix"] .pagetitle::before { content: "> "; color: #00ff41; }
+html:root[data-skin="matrix"] :is(.ot8-bar, #wx-fc, .ot8-alm, .ot8-sen, .ot8-fcp, #v-weather .wx-period) { color: #c6ffd2; }
+
+/* ---------- Ghost: static noise ---------- */
+html:root[data-skin="ghost"] {
+  color-scheme: dark;
+  --bg: #040404; --panel: #0e0e0e; --panel-2: #1a1a1a; --raised: #1e1e1e;
+  --fg: #dcdcdc; --muted: #a8a8a8; --dim: #929292;
+  --line: #2a2a2a; --line-2: #404040; --hairline: #2a2a2a; --grid: transparent;
+  --accent: #e0e0e0; --accent-fg: #0a0a0a; --accent-2: #ffffff;
+  --ok: #a8dcb0; --warn: #e6d290; --bad: #f0a0a0; --info: #c0d4ec; --globe-glow: #d0d0d0;
+  --font: 'Courier Prime', 'Courier New', monospace; --mono: 'Courier Prime', 'Courier New', monospace; --display: 'Courier Prime', 'Courier New', monospace;
+  --font-body: var(--font); --font-ui: var(--mono); --font-num: 'VT323 UI', var(--display); --font-title: var(--display); --font-head: var(--mono);
+  --lbl-font: var(--mono); --lbl-case: uppercase; --lbl-track: .12em;
+  --ttl-font: var(--display); --ttl-case: uppercase; --ttl-track: .14em; --ttl-weight: 700;
+  --num-weight: 400; --num-track: .02em;
+  --fs-body: 14.5px; --lh-body: 1.5;
+  --h2-size: 12px; --h2-weight: 700; --h2-case: uppercase; --h2-track: .16em; --h2-color: #e0e0e0;
+  --text-shadow: none; --title-shadow: 2px 0 rgba(255, 255, 255, .18), -1px 0 rgba(255, 255, 255, .12);
+  --glow: 3px 0 rgba(255, 255, 255, .2), -2px 0 rgba(255, 255, 255, .12), 0 0 6px rgba(255, 255, 255, .25);
+  --radius-sm: 0; --radius: 0; --radius-lg: 0;
+  --top-bg: #000; --top-line: #2a2a2a; --rail-bg: #060606;
+  --card-bg: #0e0e0e; --card-line: #2a2a2a; --card-glow: none; --head-bg: #141414;
+  --input-bg: #040404; --scrim: rgba(0, 0, 0, .82); --scrim-2: rgba(0, 0, 0, .6); --popup-bg: #1a1a1a; --popup-fg: #dcdcdc;
+  --screen-bg: #050505; --screen-bg-2: #030303; --screen-bg-3: #050505; --screen-bg-4: #050505; --screen-fg: #e0e0e0; --screen-fg-2: #e0e0e0; --screen-line: #404040;
+  --elev-2: 0 8px 20px -10px #000; --elev-3: 0 18px 44px -14px #000; --ring: 0 0 0 2px #ffffff;
+  --c-red: #f0a0a0; --c-amber: #e6d290; --c-sun: #f0e0a0; --c-sky: #c0d4ec; --c-green: #a8dcb0; --c-blue: #c0d4ec;
+  --cat-station: #e6d290; --cat-amateur: #b8e0e0; --cat-weather: #c0d4ec; --cat-visual: #d8c0e8; --cat-other: #a0a0a0;
+  --chart-1: #e0e0e0; --chart-2: #a0a0a0; --chart-3: #f0a0a0; --chart-4: #a8dcb0; --chart-5: #c0d4ec; --chart-6: #e6d290;
+  --wf-stops: 0 #000000, .3 #1a1a1a, .55 #555555, .75 #a0a0a0, .9 #e0e0e0, 1 #ffffff;
+  --map-filter: grayscale(1) contrast(1.15) brightness(.78);
+  --sov-floor: #a0a0a0; --sov-thr: #f0a0a0; --sov-peak: #fff; --sov-chan: #a8dcb0; --sov-cross: #e0e0e0; --sov-bg: rgba(0, 0, 0, .85);
+  --roll: rgba(255, 255, 255, .05); --scan-a: .2;
+  --ot8-purple: #080808; --ot8-blue: #141414; --ot8-blue-2: #1a1a1a; --ot8-edge: #4a4a4a;
+  --ot8-band: linear-gradient(90deg, #3a3a3a, #141414); --ot8-col: linear-gradient(180deg, #2a2a2a, #121212); --ot8-col-night: linear-gradient(180deg, #1a1a1a, #080808);
+  --ot8-yellow: #ffffff; --ot8-hi: #f0e0a0; --ot8-lo: #c0d4ec; --ot8-shadow: 2px 0 rgba(255, 255, 255, .2), 1px 1px 0 #000;
+  --ot8-font: var(--mono); --ot8-small: var(--mono); --ot8-large: 'VT323', var(--display);
+}
+/* still TV snow under everything */
+html:root[data-skin="ghost"] body { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.13'/%3E%3C/svg%3E"), radial-gradient(120% 90% at 50% 40%, #111, #040404 70%) fixed; }
+html:root[data-skin="ghost"] .card:not(.hero-globe) { background: rgba(14, 14, 14, .94); }
+html:root[data-skin="ghost"] nav.rail a.on { color: #fff; border-left-color: #fff; }
+html:root[data-skin="ghost"] .pagetitle::before { content: "CASE \2014  "; color: #929292; }
+
+@media (prefers-contrast: more) {
+  html:root:is([data-skin="vhs"], [data-skin="phosphor"], [data-skin="matrix"], [data-skin="ghost"]) { --title-shadow: none; --text-shadow: none; --glow: none; }
+  html:root[data-skin="vhs"] { --muted: #d8d8ec; } html:root[data-skin="phosphor"] { --muted: #f0d098; } html:root[data-skin="matrix"] { --muted: #a8ffbc; } html:root[data-skin="ghost"] { --muted: #d0d0d0; }
+}

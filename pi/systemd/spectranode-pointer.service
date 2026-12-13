@@ -1,0 +1,13 @@
+[Unit]
+Description=SpectraNode antenna pointer
+After=network-online.target spectranode-config.service
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=-/etc/spectranode/pointer.env
+ExecStart=/usr/local/bin/sn-pointer
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

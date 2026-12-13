@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpectraNode · ISS SSTV</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f6f7f9; --fg:#1b1f24; --muted:#5b6470; --card:#fff; --line:#d9dde3; --accent:#0a6cd6; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0f1216; --fg:#e6e9ee; --muted:#9aa3ae; --card:#171b21; --line:#2a3039; --accent:#5aa9ff; } }
+  body { margin:0; font:15px/1.45 system-ui, sans-serif; background:var(--bg); color:var(--fg); }
+  main { max-width:1100px; margin:0 auto; padding:16px; }
+  h1 { font-size:20px; margin:0 0 12px; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px 24px; padding:12px 14px; background:var(--card); border:1px solid var(--line); border-radius:8px; }
+  .bar b { display:block; font-size:12px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:14px; margin-top:16px; }
+  figure { margin:0; background:var(--card); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  figure img { display:block; width:100%; height:auto; image-rendering:auto; }
+  figcaption { padding:8px 10px; font-size:13px; color:var(--muted); }
+  a { color:var(--accent); }
+  .empty { color:var(--muted); margin-top:24px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ISS SSTV</h1>
+  <div class="bar">
+    <div><b>State</b><span id="state">…</span></div>
+    <div><b>Next pass</b><span id="next">…</span></div>
+    <div><b>ISS now</b><span id="pos">…</span></div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty" hidden>No images yet. They appear here after a pass during an ARISS SSTV event.</p>
+</main>
+<script>
+const fmt = t => new Date(t).toLocaleString([], {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'});
+async function get(u) { const r = await fetch(u); if (!r.ok) throw new Error(r.status); return r.json(); }
+async function refresh() {
+  try {
+    const s = await get('api/status');
+    document.getElementById('state').textContent = s.state + (s.enabled ? '' : ' (recording disabled)');
+    document.getElementById('next').textContent = s.next_pass
+      ? `${fmt(s.next_pass.aos)} · max ${s.next_pass.max_el_deg}°` : 'none in 48 h';
+  } catch {}
+  try {
+    const p = await get('api/position');
+    document.getElementById('pos').textContent =
+      `${p.sub_lat.toFixed(1)}°, ${p.sub_lon.toFixed(1)}° · el ${p.el_deg.toFixed(0)}°`;
+  } catch {}
+  try {
+    const imgs = await get('api/images');
+    const grid = document.getElementById('grid');
+    grid.replaceChildren(...imgs.map(m => {
+      const f = document.createElement('figure');
+      const a = document.createElement('a'); a.href = 'images/' + m.file;
+      const i = document.createElement('img'); i.src = 'images/' + m.file; i.loading = 'lazy'; i.alt = m.mode + ' image';
+      const c = document.createElement('figcaption');
+      c.textContent = `${fmt(m.received)} · ${m.mode} · ${Math.round(m.quality*100)}% sync · pass max ${m.pass_max_el}°`;
+      a.append(i); f.append(a, c); return f;
+    }));
+    document.getElementById('empty').hidden = imgs.length > 0;
+  } catch {}
+}
+refresh(); setInterval(refresh, 15000);
+</script>
+</body>
+</html>

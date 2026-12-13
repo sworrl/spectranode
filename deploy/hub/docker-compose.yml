@@ -1,0 +1,207 @@
+# SpectraNode HUB — Docker in an LXC/VM on the proxmox-host host (travels in the RV).
+#
+#   cd deploy/hub && cp .env.example .env && $EDITOR .env
+#   docker compose up -d --build                          # core
+#   docker compose --profile fr24 --profile piaware up -d # + commercial feeders
+#   docker compose -f docker-compose.yml -f docker-compose.rig.yml up -d  # + HF transceiver
+#
+# Host ports
+#   80/443 Caddy → console and every web UI (HTTPS with CADDY_MODE=public)
+#   1883  MQTT
+#   8078  tar1090 ADS-B map
+#   6080  JS8Call (noVNC)
+#   8088  GoATAK admin/map · 8080 Marti API · 8089 TLS CoT · 8999 CoT
+#   8754  FR24 feeder status · 8082 FlightAware SkyAware
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0.22
+    restart: unless-stopped
+    ports: ["1883:1883"]
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto-data:/mosquitto/data
+
+  # Front door: plain HTTP to the console, or HTTPS for every UI under
+  # SN_DOMAIN with a Let's Encrypt wildcard (see caddy/public.Caddyfile).
+  caddy:
+    build: { context: ../../docker/caddy }
+    restart: unless-stopped
+    depends_on: [console]
+    ports: ["80:80", "443:443"]
+    # The folder, not the file: an edited file gets a new inode that a
+    # single-file bind mount would never see.
+    command: ["caddy", "run", "--adapter", "caddyfile", "--config", "/etc/spectranode/${CADDY_MODE:-local}.Caddyfile"]
+    volumes:
+      - ./caddy:/etc/spectranode:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    environment:
+      SN_DOMAIN: ${SN_DOMAIN:-}
+      CF_API_TOKEN: ${CF_API_TOKEN:-}
+      NODE_HOST: ${NODE_HOST}
+
+  console:
+    build: { context: ../.., dockerfile: docker/Dockerfile, target: console }
+    restart: unless-stopped
+    depends_on: [mosquitto]
+    ports: ["${CONSOLE_PORT:-8090}:8080"] # direct, bypassing Caddy
+    volumes: ["console-data:/data"]
+    environment:
+      TZ: ${TZ:-UTC}
+      MQTT_URL: tcp://mosquitto:1883
+      AIRCRAFT_URL: http://ultrafeeder/data/aircraft.json
+      ISS_URL: http://${NODE_HOST}:8081
+      SCANNER_URL: http://${NODE_HOST}:8083 # scanner, SDR pool, live waterfall
+      DISK_URL: http://${NODE_HOST}:8079    # node-agent disk-usage tree
+      LORA_URL: ${LORA_URL:-http://${NODE_HOST}:8085} # loranode (Heltec LoRa bridge)
+      STATION_LAT: ${STATION_LAT:-}         # aircraft distances / closest approach
+      STATION_LON: ${STATION_LON:-}
+      STATION_ALT_M: ${STATION_ALT_M:-0}    # antenna pointer: elevation to aircraft
+      # Trip planner (licences, repeaters, terrain) in /data/trip; see cmd/console/trip.go.
+      TRIP_OFFLINE: ${TRIP_OFFLINE:-false}
+      TRIP_HAMDB: ${TRIP_HAMDB:-true}
+      REPEATERBOOK_TOKEN: ${REPEATERBOOK_TOKEN:-}
+      REPEATERBOOK_USER_AGENT: ${REPEATERBOOK_USER_AGENT:-}
+      REPEATERBOOK_STATES: ${REPEATERBOOK_STATES:-}
+      # With SN_DOMAIN the Apps tab links to the HTTPS names; otherwise host ports.
+      LINK_TAR1090: ${LINK_TAR1090:-:8078}
+      LINK_GOATAK: ${LINK_GOATAK:-:8088}
+      LINK_JS8CALL: ${LINK_JS8CALL:-:6080/vnc.html?autoconnect=1&resize=scale&reconnect=1}
+      LINK_FR24: ${LINK_FR24:-:8754}
+      LINK_PIAWARE: ${LINK_PIAWARE:-:8082}
+      # atlas, the LAN map server (docs/integrations/atlas.md): upstreams in order
+      # (an atlas-edge mirror first, then atlas), its key (root-only .env), cache cap.
+      SN_ATLAS_URLS: ${SN_ATLAS_URLS:-}
+      SN_ATLAS_KEY: ${SN_ATLAS_KEY:-}
+      SN_ATLAS_CACHE_MB: ${SN_ATLAS_CACHE_MB:-4096}
+      SN_ATLAS_PUSH: ${SN_ATLAS_PUSH:-1}
+
+  # Multi-satellite SGP4: positions, passes, Doppler for the console's Sky tab.
+  sat-tracker:
+    build: { context: ../.., dockerfile: docker/Dockerfile, target: sat-tracker }
+    restart: unless-stopped
+    depends_on: [mosquitto]
+    volumes: ["sat-data:/data"]
+    environment:
+      TZ: ${TZ:-UTC}
+      MQTT_URL: tcp://mosquitto:1883
+      STATION_LAT: ${STATION_LAT:-}
+      STATION_LON: ${STATION_LON:-}
+      STATION_ALT_M: ${STATION_ALT_M:-0}
+      SAT_GPS_TOPIC: ${SAT_GPS_TOPIC-spectranode/node/roof/gps} # blank = no GPS
+      SAT_NORAD_IDS: ${SAT_NORAD_IDS:-}
+
+  # Display-only readsb: takes Beast from the roof node, serves tar1090 and
+  # aircraft.json, and re-serves Beast to FR24/piaware. No SDR, no MLAT here.
+  ultrafeeder:
+    image: ghcr.io/sdr-enthusiasts/docker-adsb-ultrafeeder:latest
+    restart: unless-stopped
+    tmpfs:
+      - /run:exec,size=256M
+      - /tmp:size=128M
+      - /var/log:size=32M
+    volumes:
+      - ultrafeeder-globe:/var/globe_history
+      - ultrafeeder-graphs:/var/lib/collectd
+    ports: ["8078:80"]
+    environment:
+      TZ: ${TZ:-UTC}
+      LAT: ${STATION_LAT}
+      LONG: ${STATION_LON}
+      ULTRAFEEDER_CONFIG: adsb,${NODE_HOST},30005,beast_in
+
+  fr24:
+    profiles: [fr24]
+    image: ghcr.io/sdr-enthusiasts/docker-flightradar24:latest
+    restart: unless-stopped
+    depends_on: [ultrafeeder]
+    ports: ["8754:8754"]
+    environment:
+      TZ: ${TZ:-UTC}
+      BEASTHOST: ultrafeeder
+      FR24KEY: ${FR24KEY:-} # required for the fr24 profile
+      MLAT: "no" # FR24 asks feeders of multiple aggregators not to MLAT
+
+  piaware:
+    profiles: [piaware]
+    image: ghcr.io/sdr-enthusiasts/docker-piaware:latest
+    restart: unless-stopped
+    depends_on: [ultrafeeder]
+    ports: ["8082:80"]
+    tmpfs: ["/run:exec,size=64M", "/var/log"]
+    environment:
+      TZ: ${TZ:-UTC}
+      FEEDER_ID: ${PIAWARE_FEEDER_ID:-} # required for the piaware profile
+      RECEIVER_TYPE: relay
+      BEASTHOST: ultrafeeder
+      ALLOW_MLAT: "no" # a moving receiver can't do FlightAware MLAT; ultrafeeder handles MLAT on the node
+
+  goatak:
+    image: ghcr.io/kdudkov/goatak_server:v0.24.0 # :latest (2026-06-30) ships a glibc binary on musl
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+      - "8088:8088"
+      - "8089:8089"
+      - "8446:8446"
+      - "8999:8999/tcp"
+      - "8999:8999/udp"
+    volumes:
+      - ./goatak/goatak_server.yml:/app/goatak_server.yml:ro
+      - goatak-data:/app/data
+      - goatak-cert:/app/cert/files
+
+  js8call:
+    profiles: [js8] # needs the HF receiver; enable with COMPOSE_PROFILES=js8
+    build: { context: ../../docker/js8call }
+    restart: unless-stopped
+    ports: ["6080:6080"]
+    shm_size: 256m
+    volumes:
+      - js8call-config:/home/js8/.config
+      - js8call-data:/home/js8/.local/share/JS8Call
+    environment:
+      TZ: ${TZ:-UTC}
+      HF_AUDIO_ADDR: ${NODE_HOST}:7355
+      VNC_PASSWORD: ${VNC_PASSWORD:-}
+
+  js8-bridge:
+    profiles: [js8]
+    build: { context: ../.., dockerfile: docker/Dockerfile, target: js8-bridge }
+    restart: unless-stopped
+    depends_on: [mosquitto, js8call]
+    environment:
+      MQTT_URL: tcp://mosquitto:1883
+      JS8_ADDR: js8call:2442
+      JS8_NETS: ${JS8_NETS:-@GHOSTNET}
+      JS8_DIAL_TOPIC: ${JS8_DIAL_TOPIC-spectranode/hf/state}
+      JS8_TX_ENABLED: ${JS8_TX_ENABLED:-false}
+      JS8_TX_ALLOW_TO: ${JS8_TX_ALLOW_TO:-}
+      JS8_TX_RANGES: ${JS8_TX_RANGES:-}
+
+  # Reports this machine's health. On an all-in-one box (node + hub on one
+  # machine) the node's agent already does, so set HUB_NODE_AGENT=0 there.
+  node-agent:
+    build: { context: ../.., dockerfile: docker/Dockerfile, target: node-agent }
+    restart: unless-stopped
+    deploy:
+      replicas: ${HUB_NODE_AGENT:-1}
+    network_mode: host
+    volumes: ["/sys:/sys:ro"]
+    environment:
+      MQTT_URL: tcp://127.0.0.1:1883
+      NODE_NAME: hub
+
+volumes:
+  caddy-data:
+  caddy-config:
+  sat-data:
+  mosquitto-data:
+  console-data:
+  ultrafeeder-globe:
+  ultrafeeder-graphs:
+  goatak-data:
+  goatak-cert:
+  js8call-config:
+  js8call-data:

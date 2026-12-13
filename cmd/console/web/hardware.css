@@ -1,0 +1,86 @@
+/* Hardware page, hardware badges and the hardware detail view (hardware.js).
+   Theme tokens only (THEMES.md); the outline art is currentColor. */
+
+.hwi { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; overflow: visible; }
+.hwi * { vector-effect: non-scaling-stroke; }
+.hwi .hwi-dash { stroke-dasharray: 1.2 2.8; }
+.hwi-g { width: 18px; height: 18px; vertical-align: -4px; }
+.hwi-c { width: 48px; height: 48px; }
+.hwi-h { width: 100%; height: auto; max-width: 260px; aspect-ratio: 1; stroke-width: 1.75; }
+
+/* badge: icon + photo, opens the detail view */
+.hw-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px; margin: 0; border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--panel-2); color: var(--accent); cursor: pointer; min-width: 0; font: inherit; }
+.hw-badge:hover, .hw-badge:focus-visible { border-color: var(--accent); }
+.hw-badge:focus-visible { outline: 2px solid var(--ring, var(--accent)); outline-offset: 2px; }
+.hw-badge .hwi-c { width: 34px; height: 34px; }
+.hw-badge.hw-g { padding: 2px 4px; border-color: transparent; background: none; }
+.hw-badge.hw-g .hwi-g { width: 20px; height: 20px; vertical-align: 0; }
+.hw-thumb { width: 46px; height: 34px; object-fit: cover; border-radius: calc(var(--radius) - 2px); background: var(--screen-bg, var(--panel)); display: block; }
+.hw-badge-l { color: var(--fg); font: 600 11px var(--mono); padding-right: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hw-slot { flex: none; display: flex; align-items: center; }
+.hw-slot:empty { display: none; }
+
+/* page */
+.hw-h { font: var(--h2-weight, 600) 12px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 18px 0 8px; }
+.hw-h:first-child { margin-top: 4px; }
+.hw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.hw-card { display: flex; gap: 12px; align-items: flex-start; text-align: left; width: 100%; padding: var(--pad, 12px); margin: 0; color: var(--fg); font: inherit; min-width: 0; }
+.hw-card:hover, .hw-card:focus-visible { border-color: var(--accent); }
+.hw-card:focus-visible { outline: 2px solid var(--ring, var(--accent)); outline-offset: 2px; }
+.hw-art { flex: none; width: 96px; display: grid; gap: 6px; justify-items: center; color: var(--accent); }
+.hw-art .hwi-c { width: 56px; height: 56px; }
+.hw-art-photo { width: 96px; height: 64px; }
+.hw-card-txt { min-width: 0; flex: 1; display: grid; gap: 4px; }
+.hw-card-top { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; min-width: 0; }
+.hw-card-top b { min-width: 0; overflow-wrap: anywhere; }
+.hw-facts { overflow-wrap: anywhere; }
+.hw-known { margin-bottom: 10px; }
+.hw-known h4 { margin: 10px 0 6px; font: 600 11px var(--mono); color: var(--dim, var(--muted)); text-transform: uppercase; letter-spacing: .06em; }
+.hw-mini-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr)); gap: 8px; }
+.hw-mini { display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px 10px; border: 1px solid var(--card-line, var(--line)); border-radius: var(--radius); background: var(--card-bg, var(--panel)); color: var(--fg); font: inherit; min-width: 0; }
+.hw-mini .hwi-c { width: 40px; height: 40px; color: var(--muted); }
+.hw-mini:hover, .hw-mini:focus-visible { border-color: var(--accent); }
+.hw-mini:hover .hwi-c, .hw-mini:focus-visible .hwi-c { color: var(--accent); }
+.hw-mini:focus-visible { outline: 2px solid var(--ring, var(--accent)); outline-offset: 2px; }
+.hw-mini-txt { display: grid; min-width: 0; }
+.hw-mini-txt b { overflow-wrap: anywhere; }
+
+/* detail */
+.hw-dtitle { display: inline-flex; gap: 8px; align-items: center; min-width: 0; }
+.hw-dtitle .hwi-g { color: var(--accent); }
+.hw-hero { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 18px; align-items: start; margin-bottom: 12px; }
+.hw-hero-art { color: var(--accent); display: grid; justify-items: center; gap: 4px; padding: 10px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--panel-2); }
+.hw-hero-photo { min-width: 0; }
+.hw-nophoto { padding: 18px; border: 1px dashed var(--line-2); border-radius: var(--radius-lg); }
+.hw-main { margin: 0; }
+.hw-main img { display: block; width: 100%; height: auto; max-height: 420px; object-fit: contain; border-radius: var(--radius); background: var(--screen-bg, var(--panel)); }
+.hw-main figcaption { margin-top: 6px; overflow-wrap: anywhere; }
+.hw-gal { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; padding-bottom: 4px; }
+.hw-gal-b { flex: none; padding: 0; border: 2px solid transparent; border-radius: var(--radius); background: none; cursor: pointer; }
+.hw-gal-b img { display: block; width: 72px; height: 54px; object-fit: cover; border-radius: calc(var(--radius) - 2px); }
+.hw-gal-b.on { border-color: var(--accent); }
+.hw-gal-b:focus-visible { outline: 2px solid var(--ring, var(--accent)); outline-offset: 1px; }
+.hw-credits { padding-left: 18px; margin: 0; }
+.hw-credits li { overflow-wrap: anywhere; margin-bottom: 4px; }
+.hw-node { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+.hw-usb td { vertical-align: middle; }
+
+/* tests page: which radio is transmitting */
+.hw-tx { display: grid; gap: 8px; margin: 4px 0 10px; }
+.hw-tx .tt-opts { margin: 0; }
+.hw-tx-info { display: flex; gap: 10px; align-items: center; min-width: 0; }
+.hw-tx-txt { display: grid; min-width: 0; }
+
+@media (max-width: 560px) {
+  .hw-hero { grid-template-columns: 1fr; }
+  .hw-hero-art { max-width: 200px; justify-self: center; width: 100%; }
+  .hw-art { width: 72px; }
+  .hw-art .hwi-c { width: 44px; height: 44px; }
+  .hw-art-photo { width: 72px; height: 50px; }
+}
+@media (prefers-reduced-motion: reduce) { .hw-card, .hw-mini, .hw-badge { transition: none; } }
+@media (max-width: 430px) { .rc-head .hw-thumb { display: none; } }
+.pg-radio-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.node-hw { color: var(--accent); margin-right: 2px; }
+.hw-card-top .pill { flex: none; }
+.hw-h2 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }

@@ -1,0 +1,19 @@
+# Add an HF transceiver on the hub (USB passed through from proxmox-host to this CT).
+#   docker compose -f docker-compose.yml -f docker-compose.rig.yml up -d
+# Then in JS8Call (http://hub:6080): Radio → "Hamlib NET rigctl", 127.0.0.1:4532,
+# PTT method CAT; Audio → input "Rig-RX", output "Rig-TX".
+services:
+  js8call:
+    devices:
+      - /dev/snd:/dev/snd
+      - ${RIG_SERIAL_DEVICE:-/dev/ttyUSB0}:/dev/rig
+    group_add: [audio, dialout]
+    environment:
+      RIG_MODEL: ${RIG_MODEL:?set RIG_MODEL (rigctl -l), e.g. 3073 for IC-7300}
+      RIG_DEVICE: /dev/rig
+      RIG_BAUD: ${RIG_BAUD:-19200}
+      RIG_ALSA_CARD: ${RIG_ALSA_CARD:-CODEC}
+  js8-bridge:
+    environment:
+      # With a real rig JS8Call knows its own dial; don't overwrite it from the SDR.
+      JS8_DIAL_TOPIC: ""

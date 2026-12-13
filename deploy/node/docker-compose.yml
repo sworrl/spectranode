@@ -1,0 +1,136 @@
+# SpectraNode ROOF NODE — Raspberry Pi 3B in the RV roof pod.
+# Decodes everything at the antenna; only small results cross the WiFi.
+#
+#   cd deploy/node && cp .env.example .env && $EDITOR .env
+#   docker compose up -d --build
+#
+# Host prerequisites (see README): rtl blacklist, unique dongle serials,
+# gpsd on the host for the USB GPS, chrony for time (JS8 needs ±1 s).
+
+x-sdr: &sdr
+  restart: unless-stopped
+  device_cgroup_rules: ["c 189:* rwm"]
+
+services:
+  # readsb on the 1090 dongle + all aggregator feeds + MLAT. MLAT must run
+  # here on bare metal (it fails inside VMs/LXCs). gpsd keeps the location
+  # current and pauses MLAT while the RV is moving.
+  ultrafeeder:
+    <<: *sdr
+    image: ghcr.io/sdr-enthusiasts/docker-adsb-ultrafeeder:latest
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    healthcheck:
+      disable: true # per ultrafeeder docs: health-check spikes upset MLAT on a Pi 3
+    volumes:
+      - /dev/bus/usb:/dev/bus/usb
+    tmpfs:
+      - /run:exec,size=64M
+      - /tmp:size=32M
+      - /var/log:size=16M
+    ports:
+      - "30005:30005" # Beast out → hub ultrafeeder (tar1090 + FR24 + piaware)
+    environment:
+      TZ: ${TZ:-UTC}
+      LAT: ${STATION_LAT}
+      LONG: ${STATION_LON}
+      ALT: ${STATION_ALT_M:-0}m
+      READSB_DEVICE_TYPE: rtlsdr
+      READSB_RTLSDR_DEVICE: ${ADSB_SDR_SERIAL}
+      READSB_GAIN: auto
+      TAR1090_DISABLE: "true"   # the map runs on the hub; save the Pi's RAM
+      GRAPHS1090_DISABLE: "true"
+      MLAT_USER: ${MLAT_USER:-spectranode}
+      UUID: ${FEEDER_UUID}
+      # ULTRAFEEDER_GPSD is blank on a station without a GPS (install.sh decides).
+      ULTRAFEEDER_CONFIG: >-
+        ${ULTRAFEEDER_GPSD-gpsd,host.docker.internal,2947;}
+        ${FEED_ADSBX}
+        ${FEED_ADSBLOL}
+        ${FEED_ADSBFI}
+        ${FEED_AIRPLANESLIVE}
+
+  iss-sstv:
+    cpu_shares: 4096 # radios first when the box is busy
+    <<: *sdr
+    build: { context: ../.., dockerfile: docker/Dockerfile, target: iss-sstv }
+    volumes:
+      - /dev/bus/usb:/dev/bus/usb
+      - iss-data:/data
+    ports: ["8081:8080"]
+    environment:
+      TZ: ${TZ:-UTC}
+      MQTT_URL: tcp://${HUB_HOST}:1883
+      ISS_GPS_TOPIC: spectranode/node/${NODE_NAME:-roof}/gps
+      STATION_LAT: ${STATION_LAT:-}
+      STATION_LON: ${STATION_LON:-}
+      STATION_ALT_M: ${STATION_ALT_M:-0}
+      RTL_DEVICE: ${ISS_SDR_SERIAL}
+      RTL_GAIN: ${ISS_RTL_GAIN:-}
+      RTL_PPM: ${ISS_RTL_PPM:-0}
+      SSTV_ENABLED: ${SSTV_ENABLED:-true}
+      SSTV_FREQ_HZ: ${SSTV_FREQ_HZ:-437550000}
+      SSTV_KEEP_AUDIO: ${SSTV_KEEP_AUDIO:-true}
+      SSTV_DOPPLER: ${SSTV_DOPPLER:-true}           # record IQ, demodulate along the Doppler curve
+      SSTV_CHANNELS_HZ: ${SSTV_CHANNELS_HZ:-16000,28000}
+      # Every other satellite this dongle can hear (see /api/schedule).
+      REC_LRPT: ${REC_LRPT:-true}            # Meteor-M2 3/4 → SatDump images
+      REC_FM: ${REC_FM:-true}                # ISS APRS when SSTV is disarmed, SO-50, PO-101, AO-91
+      METEOR_M2_3_HZ: ${METEOR_M2_3_HZ:-137900000}
+      METEOR_M2_4_HZ: ${METEOR_M2_4_HZ:-137900000}
+      LRPT_MIN_EL: ${LRPT_MIN_EL:-20}
+      FM_MIN_EL: ${FM_MIN_EL:-25}
+      LRPT_GAIN: ${LRPT_GAIN:-49.6}
+      LRPT_KEEP_IQ: ${LRPT_KEEP_IQ:-false}
+      REC_AUDIO_MAX_MB: ${REC_AUDIO_MAX_MB:-4000}
+      # What pass files are kept (retention.go; shown on the console Storage page).
+      RETAIN_GRACE: ${RETAIN_GRACE:-24h}         # a pass that decoded nothing keeps its audio/IQ this long
+      RETAIN_HEARD_DB: ${RETAIN_HEARD_DB:-0.40}  # FM quieting this deep counts as signal heard
+      REC_IQ_MAX_MB: ${REC_IQ_MAX_MB:-12000}     # IQ kept for decoded passes; oldest goes first past this
+      RETAIN_DRY_RUN: ${RETAIN_DRY_RUN:-false}   # true: only log and show what would be deleted
+      ISS_MIN_MAX_EL: ${ISS_MIN_MAX_EL:-15}
+
+  hf-audio:
+    <<: *sdr
+    profiles: [hf] # needs the HF dongle; enable with COMPOSE_PROFILES=hf
+    build: { context: ../.., dockerfile: docker/Dockerfile, target: hf-audio }
+    volumes:
+      - /dev/bus/usb:/dev/bus/usb
+    ports: ["7355:7355"]
+    environment:
+      MQTT_URL: tcp://${HUB_HOST}:1883
+      HF_DEVICE: ${HF_SDR_SERIAL}
+      HF_FREQ_HZ: ${HF_FREQ_HZ:-7078000}
+      HF_GAIN: ${HF_GAIN:-}
+      HF_DIRECT_SAMPLING: ${HF_DIRECT_SAMPLING:-}
+
+  node-agent:
+    build: { context: ../.., dockerfile: docker/Dockerfile, target: node-agent }
+    restart: unless-stopped
+    network_mode: host # to read the host's WiFi stats
+    volumes:
+      - /sys:/sys:ro
+      - /:/host:ro # disk-usage tree (read-only walk of the root filesystem)
+    environment:
+      MQTT_URL: tcp://${HUB_HOST}:1883
+      NODE_NAME: ${NODE_NAME:-roof}
+      DISK_HTTP_ADDR: ${DISK_HTTP_ADDR-:8079} # blank = off; the console reads it
+      GPSD_ADDR: ${GPSD_ADDR-127.0.0.1:2947} # blank = no GPS
+
+  # Heltec V3 LoRa node (firmware/heltec-v3): Meshtastic + 900 MHz ISM.
+  # Profile "lora"; plug the board into the node and set LORA_PORT.
+  loranode:
+    build: { context: ../.., dockerfile: docker/Dockerfile, target: loranode }
+    profiles: ["lora"]
+    restart: unless-stopped
+    devices: ["${LORA_PORT:-/dev/ttyUSB0}:/dev/ttyUSB0"]
+    volumes: ["lora-data:/data"]
+    ports: ["8085:8085"]
+    environment:
+      LORA_PORT: /dev/ttyUSB0
+      MQTT_URL: tcp://${HUB_HOST}:1883
+      NODE_NAME: ${LORA_NODE_NAME:-heltec}
+      MESH_CHANNELS: ${MESH_CHANNELS:-} # private channels: name=base64key,...
+
+volumes:
+  lora-data:
+  iss-data:

@@ -1,0 +1,11 @@
+[Unit]
+Description=SpectraNode Pi-to-Pi SLIP link over the GPIO UART
+After=spectranode-config.service network-pre.target
+
+[Service]
+ExecStart=/usr/local/bin/sn-link
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

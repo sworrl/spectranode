@@ -1,0 +1,52 @@
+# HTTPS for every SpectraNode web UI under one domain (CADDY_MODE=public).
+#   https://SN_DOMAIN            console
+#   https://adsb.SN_DOMAIN       tar1090
+#   https://iss.SN_DOMAIN        iss-sstv (node)
+#   https://js8.SN_DOMAIN        JS8Call (noVNC)
+#   https://tak.SN_DOMAIN        GoATAK
+#   https://fr24.SN_DOMAIN       FR24 feeder status
+#   https://piaware.SN_DOMAIN    FlightAware SkyAware
+# One wildcard certificate by DNS-01 through Cloudflare; the names only
+# need to resolve on the LAN (UDR static DNS / NextDNS rewrites).
+{$SN_DOMAIN}, *.{$SN_DOMAIN} {
+	tls {
+		dns cloudflare {env.CF_API_TOKEN}
+		# Networks that redirect all port-53 traffic to a filtering resolver
+		# (UniFi + NextDNS here) hide the new TXT record from Caddy's own
+		# propagation check. Let's Encrypt looks from the internet, so wait
+		# a fixed time instead of checking locally.
+		propagation_delay 45s
+		propagation_timeout -1
+	}
+	encode zstd gzip
+
+	@adsb host adsb.{$SN_DOMAIN}
+	handle @adsb {
+		reverse_proxy ultrafeeder:80
+	}
+	@iss host iss.{$SN_DOMAIN}
+	handle @iss {
+		reverse_proxy {$NODE_HOST}:8081
+	}
+	@js8 host js8.{$SN_DOMAIN}
+	handle @js8 {
+		reverse_proxy js8call:6080
+	}
+	@tak host tak.{$SN_DOMAIN}
+	handle @tak {
+		reverse_proxy goatak:8088
+	}
+	@fr24 host fr24.{$SN_DOMAIN}
+	handle @fr24 {
+		reverse_proxy fr24:8754
+	}
+	@piaware host piaware.{$SN_DOMAIN}
+	handle @piaware {
+		reverse_proxy piaware:80
+	}
+	handle {
+		reverse_proxy console:8080 {
+			flush_interval -1 # server-sent events
+		}
+	}
+}

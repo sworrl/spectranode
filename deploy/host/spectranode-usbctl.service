@@ -1,0 +1,19 @@
+[Unit]
+Description=SpectraNode USB recovery for passed-through RTL-SDR dongles
+After=network-online.target pve-cluster.service
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=/etc/spectranode/usbctl.env
+ExecStart=/usr/local/bin/spectranode-usbctl
+Restart=on-failure
+RestartSec=5
+# Root is needed for sysfs writes, /dev/bus/usb and qm. Keep the rest shut.
+NoNewPrivileges=yes
+ProtectHome=yes
+PrivateTmp=yes
+StateDirectory=spectranode-usbctl
+StateDirectoryMode=0700
+
+[Install]
+WantedBy=multi-user.target

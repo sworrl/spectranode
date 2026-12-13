@@ -1,0 +1,58 @@
+/* Skin: WanderMage, from the author's WanderMage web client (themes/pack.ts
+   "midnight", the house theme, and styles/theme-upgrade.css): deep navy,
+   indigo accent, the topo contour pattern with soft accent glows behind,
+   Inter at 650 for headings, 10 and 14 px corners, layered elevation and a
+   3 px focus ring. The accent is lifted to #8189ff where it is text, so
+   links and labels read at 4.5:1 on the cards. */
+html:root[data-skin="wm"] {
+  color-scheme: dark;
+  --bg: #0a0a0f; --panel: #15151f; --panel-2: #1a1a24; --raised: #1d1d29;
+  --fg: #e8e8f0; --muted: #a6a6bc; --dim: #9494ac;
+  --line: #2a2a38; --line-2: #3a3a4c; --hairline: #24242f; --grid: transparent;
+  --accent: #8189ff; --accent-fg: #0a0a1f; --accent-2: #faa81a;
+  --ok: #4cc77a; --warn: #faa81a; --bad: #f2676a; --info: #8ec5ff; --globe-glow: #5865f2;
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace; --display: 'Inter', system-ui, sans-serif;
+  --font-body: var(--font); --font-ui: var(--font); --font-num: var(--display); --font-title: var(--display); --font-head: var(--display);
+  --lbl-font: var(--font); --lbl-case: uppercase; --lbl-track: .03em;
+  --ttl-font: var(--display); --ttl-case: none; --ttl-track: -.01em; --ttl-weight: 650;
+  --num-weight: 650; --num-track: -.02em;
+  --fs-body: 14px; --lh-body: 1.5;
+  --h2-size: 16px; --h2-weight: 650; --h2-case: none; --h2-track: -.01em; --h2-color: #e8e8f0;
+  --text-shadow: none; --title-shadow: none;
+  --radius-sm: 6px; --radius: 10px; --radius-lg: 14px;
+  --top-bg: #0d0d14; --top-line: #24242f; --rail-bg: #12121a;
+  --card-bg: linear-gradient(180deg, #202029 0%, #15151f 100%); --card-line: #24242f; --card-glow: 0 6px 18px -6px rgba(0, 0, 0, .7), 0 2px 6px -2px rgba(0, 0, 0, .5); --head-bg: transparent;
+  --input-bg: #1a1a24; --scrim: rgba(5, 5, 10, .72); --scrim-2: rgba(5, 5, 10, .55); --popup-bg: #1a1a24; --popup-fg: #e8e8f0;
+  --screen-bg: #08080d; --screen-bg-2: #06060a; --screen-bg-3: #08080d; --screen-bg-4: #08080d; --screen-fg: #e8e8f0; --screen-fg-2: #e8e8f0; --screen-line: #3a3a4c;
+  --elev-2: 0 6px 18px -6px rgba(0, 0, 0, .7), 0 2px 6px -2px rgba(0, 0, 0, .5); --elev-3: 0 20px 48px -16px rgba(0, 0, 0, .7);
+  --ring: 0 0 0 3px rgba(88, 101, 242, .55); --ring-c: #8189ff;
+  --c-red: #ed4245; --c-amber: #faa81a; --c-green: #3ba55d; --c-blue: #8ec5ff; --c-indigo: #5865f2;
+  --chart-1: #8189ff; --chart-2: #faa81a; --chart-3: #3ba55d; --chart-4: #ed4245; --chart-5: #8ec5ff; --chart-6: #c38bff;
+  --wf-stops: 0 #08080d, .24 #151a40, .44 #2b3290, .58 #5865f2, .7 #a0a8ff, .82 #faa81a, .93 #ed4245, 1 #ffffff;
+  --map-filter: none;
+  --ot8-purple: #0d0d18; --ot8-blue: #15151f; --ot8-blue-2: #1a1a26; --ot8-edge: #5865f2;
+  --ot8-band: linear-gradient(135deg, #4752c4, #7a5cf0); --ot8-col: linear-gradient(180deg, #23233a, #15151f); --ot8-col-night: linear-gradient(180deg, #1a1a2e, #0d0d16);
+  --ot8-yellow: #faa81a; --ot8-hi: #faa81a; --ot8-lo: #8ec5ff; --ot8-shadow: 0 1px 2px rgba(0, 0, 0, .7);
+  --ot8-font: 'Inter', var(--font); --ot8-small: var(--font); --ot8-large: 'Inter', var(--display);
+}
+/* pack.ts textureCss: topo tile plus three accent glows */
+html:root[data-skin="wm"] body { background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%235865f2' stroke-width='1' opacity='0.16'%3E%3Cpath d='M-20 60c40-30 80-30 120 0s80 30 140 0'/%3E%3Cpath d='M-20 100c40-30 80-30 120 0s80 30 140 0'/%3E%3Cpath d='M-20 140c40-30 80-30 120 0s80 30 140 0'/%3E%3Cpath d='M-20 180c40-30 80-30 120 0s80 30 140 0'/%3E%3Cpath d='M-20 20c40-30 80-30 120 0s80 30 140 0'/%3E%3Cellipse cx='150' cy='70' rx='40' ry='18'/%3E%3Cellipse cx='150' cy='70' rx='24' ry='9'/%3E%3C/g%3E%3C/svg%3E"),
+  radial-gradient(1200px 700px at 8% -10%, #5865f22e 0%, transparent 60%), radial-gradient(900px 600px at 100% 10%, #5865f21f 0%, transparent 55%),
+  radial-gradient(700px 400px at 50% 110%, #5865f214 0%, transparent 60%), #0a0a0f; background-attachment: fixed; letter-spacing: .005em; }
+html:root[data-skin="wm"] .card:not(.hero-globe) { background: var(--card-bg); }
+html:root[data-skin="wm"] .card > h2:first-child, html:root[data-skin="wm"] .card > .row.between:first-child, html:root[data-skin="wm"] .card > .rc-head:first-child { border-bottom-color: transparent; padding-top: 14px; }
+html:root[data-skin="wm"] nav.rail { background: linear-gradient(180deg, color-mix(in srgb, #12121a 92%, #5865f2 8%) 0%, #12121a 40%); }
+html:root[data-skin="wm"] nav.rail a { margin: 1px 8px; border-left: 0; border-radius: 10px; color: #c4c4d4; }
+html:root[data-skin="wm"] nav.rail a.on { background: color-mix(in srgb, #5865f2 18%, transparent); box-shadow: inset 3px 0 0 #5865f2; color: #fff; }
+html:root[data-skin="wm"] nav.rail a:hover { background: color-mix(in srgb, #5865f2 10%, transparent); }
+html:root[data-skin="wm"] .navgrp { color: #9494ac; }
+html:root[data-skin="wm"] :is(.tbl th, .actable th) { font-size: 11px; font-weight: 600; letter-spacing: .02em; }
+html:root[data-skin="wm"] .btn { font-weight: 600; letter-spacing: .01em; text-transform: none; font-size: 12.5px; transition: transform .08s ease, box-shadow .15s ease; }
+html:root[data-skin="wm"] .btn.primary { background: linear-gradient(135deg, #4752c4, #5b4fd0); color: #fff; border: 0; box-shadow: 0 6px 16px -8px #5865f2; }
+html:root[data-skin="wm"] .btn.primary:hover { filter: brightness(1.08); box-shadow: 0 8px 20px -8px #5865f2; }
+html:root[data-skin="wm"] .seg { border-radius: 11px; padding: 3px; gap: 2px; background: color-mix(in srgb, #1a1a24 70%, transparent); }
+html:root[data-skin="wm"] .seg button { border-radius: 8px; border-right: 0; text-transform: none; letter-spacing: 0; font-family: var(--font); font-size: 12px; }
+html:root[data-skin="wm"] .seg button.on { background: color-mix(in srgb, #5865f2 22%, #1a1a24); color: #fff; box-shadow: none; }
+html:root[data-skin="wm"] .tbl tbody tr:hover td { background: color-mix(in srgb, #5865f2 6%, transparent); }
+html:root[data-skin="wm"] .leaflet-container { border-radius: var(--radius); }

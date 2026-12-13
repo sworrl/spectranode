@@ -1,0 +1,28 @@
+/* Shared map picker (atlasmap.js): atlas status dot, overlays with opacity,
+   POI layers. Colours come from the skin's variables. */
+.atlas-chiprow { display: inline-flex; align-items: center; gap: 6px; }
+.atlas-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); border: 1px solid var(--line); box-shadow: 0 0 0 2px var(--panel); flex: none; }
+.atlas-dot[data-state="direct"] { background: var(--ok); }
+.atlas-dot[data-state="edge"] { background: var(--ok); box-shadow: 0 0 0 2px var(--panel), 0 0 0 3px var(--ok); }
+.atlas-dot[data-state="offline"] { background: var(--bad, #d64545); }
+.atlas-dot[data-state="off"] { display: none; }
+.atlas-menu { width: min(340px, 86vw); max-height: 70vh; }
+.atlas-menu h5 { margin: 6px 10px 2px; font-size: 11px; color: var(--muted); font-weight: 600; }
+.atlas-status { margin: 2px 6px 6px; padding: 5px 8px; border-radius: var(--radius); font: 11px var(--mono); background: var(--panel-2); color: var(--muted); }
+.atlas-status[data-state="direct"], .atlas-status[data-state="edge"] { color: var(--ok); }
+.atlas-status[data-state="offline"] { color: var(--bad, #d64545); }
+.atlas-ov { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.atlas-ov .base-ov { flex: 1 1 auto; min-width: 0; }
+.atlas-op { width: 84px; accent-color: var(--accent); }
+.atlas-loop { border: 1px solid var(--line); background: var(--panel-2); color: var(--fg); border-radius: var(--radius); font-size: 11px; width: 26px; height: 22px; cursor: pointer; }
+.base-item.dim, .atlas-ov.dim { opacity: .45; }
+.base-item small { color: var(--muted); }
+.atlas-sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--line); flex: none; }
+.poi-tbl { font-size: 11px; border-collapse: collapse; margin: 4px 0; }
+.poi-tbl td { padding: 1px 6px 1px 0; vertical-align: top; }
+.poi-tbl td:first-child { color: var(--muted); white-space: nowrap; }
+.atlas-gl { z-index: 1; }
+.atlas-chip-top { display: inline-flex; align-items: center; gap: 5px; font: 11px var(--mono); color: var(--muted); }
+#pg-seeds { margin-top: 6px; display: grid; gap: 4px; }
+#pg-seeds .bar { height: 4px; border-radius: 2px; background: var(--panel-2); overflow: hidden; margin-top: 2px; }
+#pg-seeds .bar::after { content: ''; display: block; height: 100%; width: calc(var(--v, 0) * 100%); background: var(--accent); }

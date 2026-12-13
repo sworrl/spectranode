@@ -1,0 +1,14 @@
+[48;2;255;255;255m[0J[38;2;0;0;0m[38;2;0;0;0m[38;2;0;0;0m48000 samples per second.  16 bits per sample.  1 audio channels.
+126456 audio bytes in file.  Duration = 1.3 seconds.
+Fix Bits level = 0
+[38;2;0;192;0mChannel 0: 1200 baud, AFSK 1200 & 2200 Hz, A, 48000 sample rate, Tx AX.25.
+[38;2;0;192;0m
+DECODED[1] 0:00.701 KD8ABC-9 audio level = 50(14/14)     
+[38;2;0;192;0m[0] KD8ABC-9>APDW18,WIDE1-1,WIDE2-1:!4026.44N/07959.75W>Mobile 146.52<0x0a>
+[38;2;0;192;0m
+DECODED[2] 0:01.309 N0CALL audio level = 50(14/14)     
+[38;2;0;192;0m[0] N0CALL>APRS:=4026.44N/07959.75W-PHG2360 test<0x0a>
+[38;2;0;0;0m
+
+2 from aprs48.wav
+2 packets decoded in 0.082 seconds.  16.1 x realtime

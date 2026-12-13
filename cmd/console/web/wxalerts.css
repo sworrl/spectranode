@@ -1,0 +1,50 @@
+/* Radio priority ladder (ladder.js) and NOAA alerts off the air
+   (wxalerts.js). Theme tokens only (THEMES.md); 320 px and up. */
+
+/* ---- ladder editor ---- */
+.lad-how { margin: 6px 0 12px; }
+.lad-how summary { cursor: pointer; color: var(--accent); font-size: 13px; }
+.lad-how ol { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+.lad-jobs { display: grid; gap: 10px; }
+.lad-job { border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 10px 12px; background: var(--panel-2); min-width: 0; }
+.lad-job.off { opacity: .7; }
+.lad-job p { margin: 4px 0 8px; }
+.lad-move { display: inline-flex; gap: 4px; }
+.lad-move .btn { height: 26px; padding: 0 8px; }
+.lad-sel { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 8px; margin-bottom: 8px; }
+.lad-sel select, .lad-sel input { width: 100%; }
+.lad-radios { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 6px; }
+.lad-chip { display: grid; gap: 1px; text-align: left; padding: 6px 8px; border-radius: var(--radius); border: 1px solid var(--line-2); background: var(--bg); color: var(--fg); cursor: pointer; font: inherit; min-width: 0; }
+.lad-chip b { font-size: 12.5px; overflow-wrap: anywhere; }
+.lad-chip span { font: 600 10px var(--mono); text-transform: uppercase; letter-spacing: .05em; }
+.lad-chip small { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+.lad-chip.yes span, .lad-chip.allow span { color: var(--ok); }
+.lad-chip.no span, .lad-chip.deny span { color: var(--muted); }
+.lad-chip.allow { border-color: color-mix(in srgb, var(--ok) 55%, transparent); }
+.lad-chip.deny { border-color: color-mix(in srgb, var(--bad) 55%, transparent); }
+.lad-chip:disabled { cursor: not-allowed; opacity: .6; }
+.lad-opts { border: 1px solid var(--hairline); border-radius: var(--radius-lg); padding: 10px 12px; margin: 12px 0 0; display: grid; gap: 10px; min-width: 0; }
+.lad-opts legend { padding: 0 4px; font-weight: 600; }
+.lad-tog { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; cursor: pointer; }
+.lad-tog input { margin-top: 3px; accent-color: var(--accent); }
+.lad-tog span { display: grid; gap: 2px; }
+.lad-save { margin-top: 14px; }
+.lad-h3 { margin: 18px 0 8px; font-size: 14px; }
+.lad-why { margin: 4px 0; padding-left: 18px; }
+
+/* ---- who's on what ---- */
+.lad-live { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 8px; margin: 8px 0; }
+.lad-radio { border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 8px 10px; display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
+
+/* ---- NOAA alerts ---- */
+.same-card .empty { padding: 8px 0; }
+.same-list { display: grid; gap: 8px; margin: 8px 0; }
+.same-alert { border-radius: var(--radius-lg); padding: 10px 12px; border: 1px solid var(--line-2); background: var(--panel-2); display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.same-alert.bad { border-color: color-mix(in srgb, var(--bad) 60%, transparent); background: color-mix(in srgb, var(--bad) 12%, var(--panel)); }
+.same-alert.warn { border-color: color-mix(in srgb, var(--warn) 60%, transparent); background: color-mix(in srgb, var(--warn) 10%, var(--panel)); }
+.same-alert.quiet, .same-alert.over { opacity: .85; }
+.same-text { margin: 4px 0; font-size: 14px; line-height: 1.4; }
+.same-raw { font-size: 11px; color: var(--muted); overflow-wrap: anywhere; margin-top: 2px; }
+.same-kv { margin-top: 10px; font-size: 12.5px; }
+.same-past summary { cursor: pointer; color: var(--accent); font-size: 13px; }
+.ot8-alert.same-esc { background: var(--ot8-purple, var(--panel-2)); animation: none; }

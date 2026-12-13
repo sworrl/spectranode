@@ -1,0 +1,72 @@
+/* SpectraNode overlay for tar1090: legend, settings, phone layout. */
+/* Colours and type are the console's tokens (spectranode/tokens.css); sn-theme.css adds the per-family chrome. */
+:root { --sn-bg: color-mix(in srgb, var(--popup-bg, #14161a) 95%, transparent); --sn-fg: var(--popup-fg, #e9ebef); --sn-mute: var(--muted, #9aa1ab); --sn-line: var(--line-2, rgba(255, 255, 255, 0.12)); --sn-acc: var(--accent, #ff7417); }
+#map_container { position: relative; }
+
+.sn-fab { position: absolute; left: calc(8px + var(--sn-ib, 0px)); bottom: 34px; z-index: 1001; display: flex; align-items: center; gap: 8px; padding: 7px 12px 7px 9px; border: 1px solid var(--sn-line); border-radius: var(--radius-pill, 999px); background: var(--sn-bg); color: var(--sn-fg); font: 600 12px/1 var(--sn-lbl-font, system-ui); text-transform: var(--sn-lbl-case, none); letter-spacing: var(--sn-lbl-track, 0); cursor: pointer; box-shadow: var(--elev-3, 0 4px 16px rgba(0, 0, 0, 0.35)); }
+.sn-fab[aria-expanded="true"] { display: none; }
+.sn-fab-dots { display: grid; grid-template-columns: 6px 6px; gap: 2px; }
+.sn-fab-dots i { width: 6px; height: 6px; border-radius: 2px; background: #3d7ff5; }
+.sn-fab-dots i:nth-child(2) { background: #1fae86; } .sn-fab-dots i:nth-child(3) { background: #e866c8; } .sn-fab-dots i:nth-child(4) { background: #ff4d4d; }
+
+.sn-panel { position: absolute; left: calc(8px + var(--sn-ib, 0px)); bottom: 34px; z-index: 1001; width: 320px; max-height: calc(100% - 120px); display: flex; flex-direction: column; background: var(--sn-bg); color: var(--sn-fg); border: 1px solid var(--sn-line); border-radius: var(--radius-lg, 12px); box-shadow: var(--elev-3, 0 3px 10px rgba(0, 0, 0, 0.35)); font: 13px/1.35 var(--font-body, system-ui); overflow: hidden; }
+.sn-panel[hidden] { display: none; }
+.sn-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 6px 6px 8px; border-bottom: 1px solid var(--sn-line); background: var(--head-bg, transparent); }
+.sn-tabs { display: flex; gap: 2px; }
+.sn-tabs button, .sn-x { border: 0; background: none; color: var(--sn-mute); font: 600 11px var(--sn-lbl-font, system-ui); text-transform: var(--sn-lbl-case, none); letter-spacing: var(--sn-lbl-track, 0); padding: 6px 10px; border-radius: var(--radius, 7px); cursor: pointer; }
+.sn-tabs button[aria-selected="true"] { color: var(--accent, var(--sn-fg)); background: var(--panel-2, rgba(255, 255, 255, 0.09)); box-shadow: inset 0 -2px 0 var(--accent, transparent); }
+.sn-x { font-size: 20px; line-height: 1; padding: 4px 10px; }
+.sn-body { overflow-y: auto; padding: 6px 10px 10px; overscroll-behavior: contain; }
+.sn-sum { color: var(--sn-mute); font-size: 12px; margin: 2px 0 6px; }
+.sn-link { border: 0; background: none; color: var(--accent, #8ec5ff); padding: 0; font: inherit; text-decoration: underline; cursor: pointer; }
+.sn-group { padding: 4px 0; border-top: 1px solid var(--sn-line); }
+.sn-group:first-of-type { border-top: 0; }
+.sn-empty { opacity: 0.72; }
+.sn-gh { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; }
+.sn-gh label, .sn-row label { display: flex; align-items: center; gap: 8px; cursor: pointer; min-width: 0; flex: 1; }
+.sn-gh b { font: 600 10.5px var(--sn-lbl-font, system-ui); letter-spacing: var(--sn-lbl-track, 0.04em); text-transform: var(--sn-lbl-case, uppercase); color: var(--sn-mute); }
+.sn-row { display: flex; align-items: center; gap: 6px; min-height: 30px; padding-left: 4px; }
+.sn-row.sn-off .sn-sw, .sn-row.sn-off .sn-l { opacity: 0.35; }
+.sn-l { min-width: 0; overflow-wrap: anywhere; }
+.sn-n { min-width: 20px; text-align: right; color: var(--sn-fg); font: 600 12px var(--mono, ui-monospace); font-variant-numeric: tabular-nums slashed-zero; }
+.sn-sw { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.sn-sw svg { display: block; max-width: 30px; max-height: 30px; }
+.sn-bell { border: 1px solid var(--sn-line); background: none; color: var(--sn-mute); font: 600 10px var(--sn-lbl-font, system-ui); letter-spacing: var(--sn-lbl-track, 0.03em); text-transform: var(--sn-lbl-case, uppercase); padding: 4px 6px; border-radius: var(--radius, 6px); cursor: pointer; }
+.sn-bell.on { color: var(--accent-fg, #1a0500); background: var(--sn-acc); border-color: transparent; }
+.sn-foot { color: var(--sn-mute); font-size: 11.5px; margin: 8px 0 0; }
+.sn-set { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; }
+.sn-set > span { font-weight: 600; }
+.sn-set small { display: block; color: var(--sn-mute); font-weight: 400; font-size: 11.5px; }
+.sn-panel .sn-set select { height: auto; min-height: 34px; line-height: 1.3; font: 14px/1.3 var(--font-body, system-ui); padding: 6px 8px; border-radius: var(--radius, 7px); border: 1px solid var(--sn-line); background: var(--input-bg, #1d2026); color: var(--fg, var(--sn-fg)); }
+.sn-chk { flex-direction: row; align-items: flex-start; gap: 8px; cursor: pointer; }
+.sn-chk input { margin-top: 2px; }
+.sn-reset { margin-top: 6px; border: 1px solid var(--sn-line); background: none; color: var(--sn-fg); padding: 7px 10px; border-radius: var(--radius, 7px); font: 600 11px var(--sn-lbl-font, system-ui); text-transform: var(--sn-lbl-case, none); letter-spacing: var(--sn-lbl-track, 0); cursor: pointer; }
+input[type="checkbox"] { accent-color: var(--sn-acc); }
+
+/* Legend swatches for alert categories are static (sn-late.js paints the
+   loop's colors as a gradient), so an open legend costs no animation frames. */
+@media (prefers-reduced-motion: reduce) {
+  .sn-alert-military svg path:not([fill="none"]), .sn-alert-emergency svg path:not([fill="none"]) { stroke: #fff; }
+}
+
+.sn-detail-btn { margin: 6px 0 2px; padding: 6px 10px; border-radius: var(--radius, 7px); border: 1px solid var(--accent, #ff7417); background: var(--accent, #ff7417); color: var(--accent-fg, #1a0500); font: 600 11px var(--sn-lbl-font, system-ui); text-transform: var(--sn-lbl-case, none); letter-spacing: var(--sn-lbl-track, 0); cursor: pointer; }
+
+/* Phones: the panel becomes a bottom sheet. */
+@media (max-width: 600px) {
+  .sn-fab { left: 8px; bottom: 30px; padding: 9px 13px 9px 10px; }
+  .sn-ib-open :is(.sn-fab, .sn-panel), .sn-list-open :is(.sn-fab, .sn-panel) { display: none; } /* the selected aircraft has the bottom sheet */
+  .sn-panel { left: 0; right: 0; bottom: 0; width: auto; max-height: 62%; border-radius: var(--radius-lg, 14px) var(--radius-lg, 14px) 0 0; }
+  .sn-row { min-height: 36px; }
+  .sn-bell { padding: 6px 8px; }
+  .sn-panel .sn-set select { font-size: 16px; min-height: 40px; }
+}
+
+/* Animated alerts (sn-early.js ovSync): fill and glow are currentColor,
+   which follows --sn-mil / --sn-emg, animated once on the overlay container
+   (keyframes generated from ALERT_SETS in cmd/console/web/acclass.js). */
+.sn-ov { position: relative; width: var(--sn-px); height: var(--sn-px); cursor: pointer; contain: layout; color: var(--sn-mil, #ff3b2e); }
+.sn-ov-emergency { color: var(--sn-emg, #ff1fd0); }
+.sn-ov-r { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.sn-ov-r svg { display: block; overflow: visible; }
+.sn-ov-glow::before { content: ""; position: absolute; left: 50%; top: 50%; width: 210%; height: 210%; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, currentColor, transparent); opacity: 0.5; pointer-events: none; }
+.sn-ov-sel .sn-ov-r svg { filter: brightness(1.25); }

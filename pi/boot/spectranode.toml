@@ -1,0 +1,102 @@
+# SpectraNode Pi setup. Edit this file on the SD card's boot partition
+# (the small FAT one you see on any PC) before the first boot.
+#
+# It is read at every boot. Change something, put the card back (or edit
+# /boot/firmware/spectranode.toml on the Pi) and reboot; only the changes
+# are applied. The result goes in spectranode-status.txt next to this file.
+#
+# Lines starting with # are comments. Strings need "quotes".
+
+[node]
+name = "sn-toolkit"            # hostname and MQTT node name: a-z, 0-9, dashes
+role = "toolkit"               # toolkit | pointer | zero-node | usb-gadget | controller
+                               #   toolkit     sensors + OLED + camera + Pi health to MQTT
+                               #   pointer     antenna pointer client (pointer/README.md); toolkit runs headless
+                               #   zero-node   a Zero booted over USB from a controller (sn-zero sets this)
+                               #   usb-gadget  Zero with its own card that shows up as a USB network adapter
+                               #   controller  the 3B+ that USB-boots Zeros with no SD card (pi/README.md)
+timezone = "America/New_York"  # Area/City from /usr/share/zoneinfo
+# locale = "en_US.UTF-8"
+# keyboard = "us"
+
+[user]
+# The image has no usable login until this is set.
+name = "sn"
+password = ""                  # plain text; it gets hashed and blanked out of this file after the first boot
+# password_hash = ""           # or paste the output of: openssl passwd -6
+ssh = true
+ssh_password_auth = true       # false = keys only
+ssh_keys = [
+  # "ssh-ed25519 AAAA... you@laptop",
+]
+
+[network]
+country = "US"                 # Wi-Fi stays off until a country is set
+
+# One block per network. Highest priority wins when several are in range.
+[[network.wifi]]
+ssid = "YourWiFi"
+psk = "your-wifi-password"
+priority = 10
+
+# [[network.wifi]]
+# ssid = "RV-Hotspot"
+# psk = "another-password"
+# priority = 5
+# hidden = true
+
+[mqtt]
+url = "tcp://192.0.2.10:1883"   # the hub's mosquitto; blank = no MQTT
+username = ""
+password = ""
+prefix = "spectranode"
+
+[sensors]
+# Everything is detected at start. Only what answers on the bus is used.
+i2c_bus = 1
+interval_s = 5                 # sensor publish interval (2 s minimum for the AM2302)
+health_interval_s = 30
+
+mpu = "auto"                   # MPU-6500 / 9250 / 9255 at 0x68 or 0x69; off = skip
+mpu_driver = "auto"            # auto: kernel driver if mpu_int_gpio is set, else direct register reads
+mpu_address = "auto"           # auto | 0x68 (AD0 low) | 0x69 (AD0 high)
+mpu_int_gpio = 0               # GPIO wired to the MPU INT pin; 0 = not wired
+declination_deg = 0.0          # magnetic declination, east positive (about -8 in WV); 0 = magnetic heading
+
+dht = "am2302"                 # AM2302 / DHT22 temperature + humidity; off = skip
+dht_gpio = 4                   # BCM GPIO of the data pin (GPIO 4 = header pin 7)
+
+oled = "auto"                  # auto | ssd1306 | sh1106 | off
+oled_address = "auto"          # auto | 0x3c | 0x3d
+oled_height = 64               # 64 or 32
+oled_rotate = 0                # 0 or 2 (upside down)
+oled_page_s = 4
+
+camera = true                  # use a camera if one is plugged in
+camera_stream = true           # MJPEG at http://<pi>:8081/stream.mjpg (runs only while someone watches)
+camera_width = 640
+camera_height = 480
+camera_fps = 10
+http_port = 8081               # status page, sensors.json, snapshot.jpg; 0 = off
+
+[esp32]
+enabled = false
+port = "/dev/ttyUSB0"          # the devkit's own USB cable; /dev/serial0 = GPIO 14/15 (turns Bluetooth off)
+baud = 115200
+
+[link]
+# IP link to another Pi over the GPIO UART (SLIP). Crossed TX/RX + GND.
+# Turns Bluetooth off and the serial console off. See pi/README.md.
+enabled = false
+port = "/dev/serial0"
+baud = 1000000
+address = "10.56.0.1/30"       # this Pi; the other end uses 10.56.0.2/30 and peer 10.56.0.1
+peer = "10.56.0.2"
+
+[controller]
+zero_subnet = "10.55"          # Zero N gets 10.55.N.2, the controller side 10.55.N.1
+
+[pointer]
+console = "http://192.0.2.10:8090"
+oled = "ssd1306"               # ssd1306 | sh1106
+buzzer_gpio = 0

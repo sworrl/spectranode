@@ -1,0 +1,109 @@
+# Default board profiles for spectranode-features (the feature manager).
+#
+# The station-port agent owns the real per-profile settings (deploy/). When
+# deploy/profiles/profiles.toml exists, it is read instead of this file, with
+# the same layout. Until then this table is the default; see pi/NEEDS.md.
+#
+# Memory figures are rough budgets for picking what fits. They are not
+# measurements of these services on a Pi.
+
+# Compose projects of the standard stack. Paths are relative to /opt/spectranode.
+[projects.node]
+dir = "deploy/node"
+files = ["docker-compose.yml"]
+scanner_files = ["docker-compose.scanner.yml"]   # added when the scanner feature is on
+
+[projects.hub]
+dir = "deploy/hub"
+files = ["docker-compose.yml"]
+whisper_files = ["docker-compose.scanner.yml"]   # added when whisper runs locally
+
+# Services the manager starts/stops. priority 1 = keep at all costs,
+# 5 = first to go when the governor dials back.
+[services."node/node-agent"]
+feature = "station"
+priority = 1
+mem_mb = 20
+[services."node/ultrafeeder"]
+feature = "station"
+priority = 2
+mem_mb = 150
+[services."node/iss-sstv"]
+feature = "station"
+priority = 3
+mem_mb = 80
+[services."node/scanner"]
+feature = "scanner"
+priority = 4
+mem_mb = 350
+[services."hub/mosquitto"]
+feature = "hub"
+priority = 1
+mem_mb = 10
+[services."hub/console"]
+feature = "hub"
+priority = 2
+mem_mb = 80
+[services."hub/sat-tracker"]
+feature = "hub"
+priority = 3
+mem_mb = 40
+[services."hub/caddy"]
+feature = "hub"
+priority = 4
+mem_mb = 40
+[services."hub/goatak"]
+feature = "hub"
+priority = 5
+mem_mb = 60
+[services."hub/whisper"]
+feature = "whisper"
+priority = 5
+mem_mb = 450
+
+# Board profiles. "features" says which features this board runs on auto;
+# a feature set to on/off in spectranode.toml wins. "env" goes to every
+# compose project; "reduced_env" replaces it while the governor has the
+# profile dialed back.
+[profiles.zero2]
+boards = ["Raspberry Pi Zero 2"]
+max_mem_mb = 700
+features = { toolkit = true, station = true, hub = false, scanner = false, whisper = "off" }
+skip = ["node/iss-sstv"]          # pass decoding is too heavy next to ADS-B on 512 MB
+build_on_device = false
+governor = { mem_low_pct = 12, mem_ok_pct = 25, cpu_high_pct = 95, temp_high_c = 78 }
+env = { SCANNER_TRANSCRIBE = "false" }
+reduced_env = { SCANNER_TRANSCRIBE = "false" }
+
+[profiles.pi3]
+boards = ["Raspberry Pi 3", "Raspberry Pi Compute Module 3"]
+max_mem_mb = 1500
+features = { toolkit = true, station = true, hub = true, scanner = false, whisper = "remote" }
+skip = ["hub/goatak"]
+build_on_device = false
+governor = { mem_low_pct = 10, mem_ok_pct = 22, cpu_high_pct = 95, temp_high_c = 78 }
+env = { WHISPER_THREADS = "2" }
+reduced_env = { SCANNER_TRANSCRIBE = "false" }
+
+[profiles.pi4]
+boards = ["Raspberry Pi 4", "Raspberry Pi 400", "Raspberry Pi Compute Module 4"]
+max_mem_mb = 9000
+features = { toolkit = true, station = true, hub = true, scanner = true, whisper = "local" }
+skip = []
+build_on_device = true
+governor = { mem_low_pct = 8, mem_ok_pct = 20, cpu_high_pct = 95, temp_high_c = 80 }
+env = { WHISPER_MODEL = "base.en", WHISPER_THREADS = "3" }
+reduced_env = { WHISPER_MODEL = "tiny.en", WHISPER_THREADS = "2" }
+# whisper only runs locally with at least this much RAM; below it, remote or off
+whisper_min_mem_mb = 3500
+
+[profiles.pi5]
+boards = ["Raspberry Pi 5", "Raspberry Pi 500", "Raspberry Pi Compute Module 5"]
+max_mem_mb = 17000
+features = { toolkit = true, station = true, hub = true, scanner = true, whisper = "local" }
+skip = []
+build_on_device = true
+governor = { mem_low_pct = 8, mem_ok_pct = 20, cpu_high_pct = 95, temp_high_c = 82 }
+env = { WHISPER_MODEL = "base.en", WHISPER_THREADS = "3" }
+reduced_env = { WHISPER_MODEL = "tiny.en", WHISPER_THREADS = "2" }
+whisper_min_mem_mb = 3500

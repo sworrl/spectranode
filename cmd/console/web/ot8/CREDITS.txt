@@ -1,0 +1,48 @@
+On the 8's assets in the SpectraNode console
+=============================================
+
+These files give the console its WeatherStar 4000 look: the top banner,
+the clock, the weather bar under the banner and the weather page. They
+were copied from the author's own app, On the 8's (sworrl/frameo-mod,
+GPL-3.0, LICENSE-onthe8s-GPL-3.0.txt), which builds on WeatherStar 4000+
+by Matt Walsh (github.com/netbymatt/ws4kp, MIT, LICENSE-ws4kp-MIT.txt),
+forked in 2020 from Mike Battaglia's original ws4kp
+(github.com/vbguyny/ws4kp).
+
+What is here and where it came from
+-----------------------------------
+
+fonts/Star4000.woff2, fonts/Star4000-Small.woff2, fonts/Star4000-Large.woff2
+  The Star4000 fonts, originally created by Nick Smith (TWCClassics,
+  twcclassics.com/downloads/fonts.html) and shipped with ws4kp. Converted
+  from the TTF files in On the 8's to WOFF2, a lossless container: every
+  glyph outline and the character map were checked identical after the
+  conversion. The fonts' own name tables carry no licence text.
+
+icons/*.gif, moon/*.gif
+  WeatherStar condition and moon-phase icons, created by Charles Abel and
+  Nick Smith (TWCClassics, twcclassics.com/downloads/icons.html) and by
+  Malek Masoud, shipped with ws4kp. Copied unchanged from On the 8's.
+
+icons/still/*.webp
+  The first frame of each animated icon, as lossless WebP (checked pixel
+  for pixel), shown instead of the animation when reduced motion is on.
+
+falcon.webp
+  The Falcon Technix falcon mark (sworrl), cut from On the 8's
+  branding/site_logo.png without the wordmark, scaled down, lossless WebP.
+
+Not copied
+----------
+
+The background PNGs were not copied; the banner and panels are drawn in
+CSS with colours and shapes sampled from them (ws4kp background graphics
+by Mike Battaglia). No Weather Channel logos or trademarks are used: the
+TWC logo files in On the 8's were deliberately left out.
+
+The WeatherSTAR 4000 unit and technology are owned by The Weather Channel.
+This is a free, non-commercial fan tribute with no connection to them.
+
+The weather itself is only what this station hears: NOAA Weather Radio
+transcripts and rtl_433 weather sensors. Moon phases are calculated on the
+viewing device (Meeus, Astronomical Algorithms, ch. 49).

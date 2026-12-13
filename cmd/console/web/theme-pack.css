@@ -1,0 +1,150 @@
+/* Shared rules for the theme pack (THEMES.md): the look picker and its
+   swatches, the boot screens, map tinting, and the chrome every "mod" skin
+   (data-fam~="mod": the KVN AUST, Falcon Technix, sat tracker and
+   WanderMage themes) builds on. Each of those skins sets the tokens below
+   in its own theme-*.css; Classic and On the 8's never match these rules.
+   Type tokens (defaults are Classic's):
+     --lbl-font --lbl-case --lbl-track   small labels, buttons, table heads
+     --ttl-font --ttl-case --ttl-track --ttl-weight   banner, dialog and big titles
+     --num-weight --num-track --num-glow  readout numbers (always tabular)
+     --font-read                          long text: transcripts, notes, prose
+     --glow                               CRT glow on titles, numbers, labels
+   Chart tokens: --wf-stops (the waterfall palette, gfx.js wfRetint) and
+   --map-filter (base map tiles). */
+
+/* ---------- maps follow the skin ---------- */
+:root[data-fam] .leaflet-tile-pane { filter: var(--map-filter, none); }
+
+/* ---------- type ---------- */
+:root[data-fam~="mod"] {
+  --lbl-font: var(--mono); --lbl-case: uppercase; --lbl-track: .06em;
+  --ttl-font: var(--display); --ttl-case: uppercase; --ttl-track: .05em; --ttl-weight: 700;
+  --num-weight: 700; --num-track: .01em; --num-glow: var(--title-shadow);
+  --font-read: var(--font); --glow: none;
+}
+:root[data-fam~="mod"] :is(.tile .k, .tile .s, .navgrp, .gfx-h, .tbl th, .actable th, .lr-grid th, .pill, .chip, .h2link, .subh, .btn, .seg button, .conn, .themebtn, .gfxbadge, .netbadge, .base-chip, .au-fab, .toast-k, .sov-t, .tabbar a, .tabbar button, .wf-win, .cxchip, .hm-chip, .bands button, .skip, .rr .k, .nd .k, .statrow .k, .acs .k) {
+  font-family: var(--lbl-font); text-transform: var(--lbl-case); letter-spacing: var(--lbl-track); }
+:root[data-fam~="mod"] :is(.pagetitle, .brand span, .d-title, .rc-name, .cap-big, .al-title, .set-grid legend, .au-head b) {
+  font-family: var(--ttl-font); text-transform: var(--ttl-case); letter-spacing: var(--ttl-track); font-weight: var(--ttl-weight); text-shadow: var(--title-shadow); }
+:root[data-fam~="mod"] :is(.tile .v, .rr .v, .nd .v, .statrow .v, .acs .v, .sn-read b, .sn-readgrid b, .tt-now b, .np-when b, .wx-gauge-v b, .lr-big, .tt-sum b, .vh-psi) {
+  font-family: var(--font-num); font-weight: var(--num-weight); letter-spacing: var(--num-track); font-variant-numeric: tabular-nums slashed-zero; text-shadow: var(--num-glow); }
+:root[data-fam~="mod"] :is(.hit-tx, blockquote.tx, .cx-text, .tt-tx, .al-text, .sn-sum, .wx-prose, .mn p, .d-kv dd, .digi-msg, .lede, .ot8-src, .ot8-none) { font-family: var(--font-read); }
+:root[data-fam~="mod"] h2 .small, :root[data-fam~="mod"] h2 .muted { font-family: var(--font); text-transform: none; letter-spacing: 0; }
+/* CRT glow, switchable (Settings, Look) */
+:root[data-fam~="crt"]:not([data-fx="off"]) :is(h2, .pagetitle, .brand span, .d-title, .tile .v, .tile .k, .navgrp, nav.rail a.on, .rc-name, .cap-big, .rr .v, .nd .v) { text-shadow: var(--glow); }
+
+/* wide display faces (Orbitron, Chakra Petch) must not run into the page name */
+:root[data-fam~="mod"] .brand { overflow: hidden; }
+:root[data-fam~="mod"] .brand span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+html:root:is([data-skin="rave"], [data-skin="midnight"]) .brand span { font-size: 14px; letter-spacing: .04em; }
+html:root[data-skin="deep"] .brand span { font-size: 17px; letter-spacing: .04em; }
+html:root[data-skin="ghost"] .brand span { font-size: 15px; letter-spacing: .06em; }
+
+/* ---------- surfaces and controls ---------- */
+:root[data-fam~="mod"] body { background-image: none; }
+:root[data-fam~="mod"] :focus-visible { outline: 2px solid var(--ring-c, var(--accent)); outline-offset: 2px; }
+:root[data-fam~="mod"] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), select, textarea) { background-color: var(--input-bg); color: var(--fg); border-color: var(--line-2); border-radius: var(--radius); }
+:root[data-fam~="mod"] ::placeholder { color: var(--dim); opacity: 1; }
+:root[data-fam~="mod"] :is(input[type=checkbox], input[type=radio], input[type=range], progress) { accent-color: var(--accent); }
+:root[data-fam~="mod"] ::selection { background: var(--accent); color: var(--accent-fg); }
+:root[data-fam~="mod"] .btn.primary { color: var(--accent-fg); }
+:root[data-fam~="mod"] .look-item.on, :root[data-fam~="mod"] .look-opt.on { border-color: var(--accent); }
+/* glass and emboss, after reviews.falcontechnix.com: sheen on top, bevel light and shade */
+:root[data-fam~="glass"] :is(.btn, .seg, .themebtn, .gfxbadge, .netbadge, .alertbell, .au-fab, .base-chip, .sov-t, .wf-win, .cxchip, .hm-chip, .bands button, .gbtn) {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .2) 0%, rgba(255, 255, 255, .07) 42%, rgba(255, 255, 255, 0) 52%, rgba(0, 0, 0, .12) 100%);
+  border-color: rgba(255, 255, 255, .2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .42), inset 0 -2px 0 rgba(0, 0, 0, .4), 0 6px 14px -6px rgba(0, 0, 0, .55);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .45); }
+:root[data-fam~="glass"] :is(.btn, .themebtn, .gfxbadge, .netbadge, .alertbell, .au-fab):hover:not(:disabled) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -2px 0 rgba(0, 0, 0, .4), 0 8px 18px -6px rgba(0, 0, 0, .6), 0 0 16px -2px var(--glass-glow, rgba(34, 211, 238, .3)); }
+:root[data-fam~="glass"] :is(.btn, .au-fab):active:not(:disabled) { box-shadow: inset 0 2px 4px rgba(0, 0, 0, .45), inset 0 -1px 0 rgba(255, 255, 255, .12); }
+:root[data-fam~="glass"] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), select, textarea) {
+  border-color: rgba(255, 255, 255, .14); background-image: linear-gradient(180deg, rgba(0, 0, 0, .18), rgba(255, 255, 255, .03)); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .45), inset 0 -1px 0 rgba(255, 255, 255, .08); }
+:root[data-fam~="glass"] :is(input, select, textarea):focus { border-color: var(--accent); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .45), 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+/* no backdrop blur on cards: the panels are 88-92% opaque, and a blurred full-screen backdrop costs a Pi kiosk too much */
+
+/* ---------- CRT: scanlines and a slow rolling band ---------- */
+:root[data-fam~="crt"]:not([data-fx="off"]) body::after { content: ""; position: fixed; inset: 0; z-index: 2400; pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(0, 0, 0, var(--scan-a, .18)) 0 1px, transparent 1px 3px), radial-gradient(120% 90% at 50% 50%, transparent 60%, rgba(0, 0, 0, .38) 100%); }
+:root[data-fam~="crt"]:not([data-fx="off"]):not([data-skin="retro"]) body::before { content: ""; position: fixed; left: 0; right: 0; top: -20vh; height: 16vh; z-index: 2399; pointer-events: none;
+  background: linear-gradient(180deg, transparent, var(--roll, rgba(255, 255, 255, .035)), transparent); }
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-fam~="crt"]:not([data-fx="off"]):not([data-skin="retro"]) body::before { animation: crt-roll 11s linear infinite; will-change: transform; }
+}
+@keyframes crt-roll { to { transform: translateY(140vh); } }
+@media (prefers-contrast: more) { :root[data-fam~="crt"] body::after, :root[data-fam~="crt"] body::before { display: none; } }
+@media print { :root[data-fam] body::after, :root[data-fam] body::before { display: none; } }
+
+/* ---------- the look picker: grouped, a swatch per theme ---------- */
+.look-menu { width: min(440px, calc(100vw - 16px)); }
+.look-scroll { max-height: min(68vh, 560px); overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 4px; padding-right: 2px; }
+.look-g { margin: 8px 4px 2px; font: 600 10px var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.look-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.look-menu .look-item { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; padding: 5px 6px; }
+.look-menu .look-item b { font-size: 12.5px; line-height: 1.2; overflow-wrap: anywhere; }
+.look-opt { grid-template-columns: auto auto minmax(0, 1fr); align-items: center; }
+.look-opt .look-src { font-size: 11px; color: var(--dim); }
+.look-list + .look-g { margin-top: 12px; }
+.look-extras { display: grid; gap: 8px; margin-top: 12px; justify-items: start; }
+.look-tog { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; cursor: pointer; }
+.look-tog span { display: grid; gap: 2px; } .look-tog small { color: var(--muted); }
+.look-tog input { margin-top: 3px; accent-color: var(--accent); }
+.look-sw { position: relative; flex: none; display: block; width: 46px; height: 32px; border-radius: 3px; overflow: hidden; background: var(--sw-a); box-shadow: inset 0 0 0 1px rgba(128, 128, 128, .55); }
+.look-sw i { position: absolute; display: block; }
+.look-sw i:nth-child(1) { left: 6px; right: 6px; top: 6px; bottom: 4px; background: var(--sw-b); box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); }
+.look-sw i:nth-child(2) { left: 6px; right: 6px; top: 6px; height: 6px; background: var(--sw-c); }
+.look-sw i:nth-child(3) { left: 9px; width: 12px; bottom: 8px; height: 3px; background: var(--sw-d); }
+/* a type sample in each theme's own face */
+.look-sw::after { content: "Aa"; position: absolute; right: 9px; bottom: 6px; font: 700 11px/1 var(--sw-font, sans-serif); color: var(--sw-d); }
+.look-sw[data-sk="ot8"] { --sw-font: 'Star4000'; } .look-sw[data-sk="classic"] { --sw-font: 'Big Shoulders Display'; }
+.look-sw:is([data-sk="w95"], [data-sk="w98"]) { --sw-font: 'W95FA'; } .look-sw:is([data-sk="wme"], [data-sk="wxp"]) { --sw-font: Tahoma, Verdana, sans-serif; }
+.look-sw:is([data-sk="vhs"], [data-sk="retro"]) { --sw-font: 'VT323'; } .look-sw[data-sk="phosphor"] { --sw-font: 'IBM Plex Mono'; } .look-sw[data-sk="matrix"] { --sw-font: 'Share Tech Mono'; }
+.look-sw[data-sk="ghost"] { --sw-font: 'Courier Prime'; } .look-sw:is([data-sk="rave"], [data-sk="midnight"]) { --sw-font: 'Orbitron'; } .look-sw:is([data-sk="unleashed"], [data-sk="prism"]) { --sw-font: 'Space Grotesk'; }
+.look-sw[data-sk="aurora"] { --sw-font: 'Quicksand'; } .look-sw[data-sk="deep"] { --sw-font: 'Chakra Petch'; } .look-sw[data-sk="ember"] { --sw-font: 'Big Shoulders Display'; }
+.look-sw:is([data-sk="nbvs-dark"], [data-sk="nbvs-light"], [data-sk="wm"], [data-sk^="sat-"]) { --sw-font: 'Inter'; }
+@media (max-width: 380px) { .look-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- boot screens (theme.js bootScreen; off unless turned on) ---------- */
+.sn-boot { position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; padding: 24px; background: #000; color: #c0c0c0; cursor: pointer; transition: opacity .3s; }
+.sn-boot.out { opacity: 0; }
+.sb-bios { width: min(760px, 100%); font: 15px/1.45 'Courier Prime', 'Courier New', monospace; color: #c0c0c0; }
+.sb-bios pre { margin: 0; white-space: pre-wrap; font: inherit; }
+.sb-cur { animation: sb-blink 1s step-end infinite; }
+@keyframes sb-blink { 50% { color: transparent; } }
+.boot-xp { background: #000; }
+.sb-xp { display: grid; justify-items: center; gap: 30px; text-align: center; color: #fff; font: 13px Tahoma, Verdana, sans-serif; }
+.sb-mark { display: flex; align-items: center; gap: 12px; }
+.sb-mark span { font: italic 700 34px/1 'Trebuchet MS', Tahoma, sans-serif; }
+.sb-mark small { font: italic 700 20px 'Trebuchet MS', Tahoma, sans-serif; color: #f6a33c; align-self: flex-start; }
+.sb-bar { position: relative; width: 156px; height: 18px; border: 2px solid #b2b2b2; border-radius: 4px; overflow: hidden; }
+.sb-bar i { position: absolute; top: 3px; width: 9px; height: 8px; border-radius: 1px; background: linear-gradient(180deg, #a0c4ff, #2a62e8 50%, #a0c4ff); animation: sb-xp 2s linear infinite; }
+.sb-bar i:nth-child(2) { animation-delay: .14s; } .sb-bar i:nth-child(3) { animation-delay: .28s; }
+@keyframes sb-xp { from { left: -30px; } to { left: 170px; } }
+.sb-xp p { margin: 0; color: #bbb; }
+.boot-retro { background: linear-gradient(180deg, #12002a 0%, #4a0b5e 55%, #b0247a 62%, #0b0b2a 62.4%); }
+.sb-retro { display: grid; justify-items: center; gap: 16px; font-family: 'VT323', monospace; }
+.sb-retro b { font-weight: 400; font-size: clamp(44px, 12vw, 110px); color: #fff; text-shadow: 0 0 12px #ff3fd0, 3px 3px 0 #00e5ff; letter-spacing: .06em; }
+.sb-retro span { font-size: 24px; color: #00ff00; animation: sb-blink 1.2s step-end infinite; }
+.boot-rave { background: radial-gradient(circle at 50% 50%, #2a0050, #000 70%); }
+.sb-rave { display: grid; justify-items: center; gap: 8px; font-family: 'Orbitron', sans-serif; }
+.sb-rave b { font-size: clamp(36px, 9vw, 84px); font-weight: 900; color: #fff; text-shadow: 0 0 18px #ff00de, 0 0 36px #00e5ff; }
+.sb-rave span { font-size: 16px; letter-spacing: .4em; text-transform: uppercase; color: #fff200; }
+.sb-crt { display: grid; justify-items: center; gap: 14px; color: var(--accent, #ffb84d); font-family: var(--mono); text-shadow: var(--glow, 0 0 8px currentColor); }
+.sb-crt b { font: 400 clamp(36px, 9vw, 80px)/1 var(--display); letter-spacing: .08em; }
+.sb-crt span { font-size: 15px; letter-spacing: .3em; }
+.sb-line { position: fixed; left: 0; right: 0; top: 50%; height: 2px; background: currentColor; box-shadow: 0 0 18px currentColor; animation: sb-on .7s ease-out forwards; }
+@keyframes sb-on { 0% { transform: scaleX(0); opacity: 1; } 60% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1) scaleY(400); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sn-boot, .sn-boot * { animation: none !important; transition: none !important; } .sb-line { display: none; } }
+
+/* ---------- phones: the page name keeps its room ---------- */
+@media (max-width: 640px) {
+  :root[data-fam~="mod"] .top .themebtn { max-width: 46px; overflow: hidden; text-overflow: clip; white-space: nowrap; padding: 0 5px; letter-spacing: 0; font-size: 10px; }
+  :root[data-fam~="mod"] .topright { gap: 5px; }
+  :root[data-fam~="mod"] .topright > button:not(.themebtn) { min-width: 32px; padding: 0 6px; }
+  :root[data-fam~="mod"] .pagetitle { font-size: 16px; letter-spacing: 0; }
+  :root[data-fam~="mod"] .pagetitle::before { display: none; }
+  html:root[data-skin="matrix"] .pagetitle::before, html:root[data-skin="vhs"] .pagetitle::before { display: inline; content: "\25B6\FE0E "; }
+  html:root[data-skin="matrix"] .pagetitle::before { content: "> "; }
+}
+/* the forecast band wraps rather than spill when a theme's face is wide */
+:root[data-fam] #wx-fc > h2 { height: auto; min-height: 38px; padding-top: 6px; padding-bottom: 6px; line-height: 1.1; flex-wrap: wrap; row-gap: 2px; }
+:root[data-fam] .ot8-band { height: auto; min-height: 36px; padding-top: 5px; padding-bottom: 5px; }

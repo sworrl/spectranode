@@ -1,0 +1,5 @@
+#!/bin/sh
+# The pointer client, with its venv when one was built (BNO055 support), else system Python.
+PY=/usr/bin/python3
+[ -x /opt/spectranode-pointer/venv/bin/python ] && PY=/opt/spectranode-pointer/venv/bin/python
+exec "$PY" /opt/spectranode/pi/pointer/spectranode_pointer.py "$@"

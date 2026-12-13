@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SpectraNode</title>
+<meta name="description" content="Console for the SpectraNode station: radios, spectrum, satellite passes, aircraft, sensors and weather heard off the air.">
+<link rel="icon" type="image/svg+xml" href="icons/app.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/app-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f5f2eb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17181c" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SpectraNode">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<script>addEventListener('error',e=>{document.documentElement.dataset.err=((document.documentElement.dataset.err||'')+' | '+e.message+' @'+(e.filename||'').split('/').pop()+':'+e.lineno).slice(-2000)});addEventListener('unhandledrejection',e=>{document.documentElement.dataset.err=((document.documentElement.dataset.err||'')+' | '+(e.reason&&e.reason.stack||e.reason)).slice(-2000)});
+/* look before first paint (theme.js, THEMES.md): data-skin is the theme, data-theme the light/dark scheme; a skin with its own scheme sets it */
+(function(){var d=document.documentElement,K={'ot8':'dark','classic':'','w95':'light win9x','w98':'light win9x','wme':'light win9x','wxp':'light xp','rave':'dark mod glass','retro':'dark mod crt','unleashed':'dark mod glass','vhs':'dark mod crt','deep':'dark mod flat','phosphor':'dark mod crt','matrix':'dark mod crt','midnight':'dark mod glass','ghost':'dark mod crt','nbvs-dark':'dark mod flat','nbvs-light':'light mod flat','aurora':'dark mod glass','ember':'dark mod flat','prism':'dark mod glass','sat-cyan':'dark mod flat','sat-crimson':'dark mod flat','sat-emerald':'dark mod flat','sat-rainbow':'dark mod flat','wm':'dark mod flat'},k='ot8',t='',x='';try{k=localStorage.getItem('sn_skin')||'ot8';t=localStorage.getItem('sn_theme')||'';x=localStorage.getItem('sn_fx')||''}catch(e){}if(!(k in K))k='ot8';d.dataset.skin=k;var v=K[k].split(' '),s=v[0]||t,f=v.slice(1).join(' ');if(s==='dark'||s==='light')d.dataset.theme=s;if(f)d.dataset.fam=f;if(x==='off')d.dataset.fx='off'})();</script>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="atlasmap.css">
+<link rel="stylesheet" href="acmap.css">
+<link rel="stylesheet" href="speakers.css">
+<link rel="stylesheet" href="ot8.css">
+<link rel="stylesheet" href="specov.css">
+<link rel="stylesheet" href="retention.css">
+<link rel="stylesheet" href="wxalerts.css">
+<link rel="stylesheet" href="wxplace.css">
+<link rel="stylesheet" href="fm.css">
+<link rel="stylesheet" href="hardware.css">
+<link rel="stylesheet" href="tones.css">
+<link rel="stylesheet" href="cleanup.css">
+<link rel="stylesheet" href="theme-ot8.css">
+<link rel="stylesheet" href="theme-fonts.css">
+<link rel="stylesheet" href="theme-pack.css">
+<link rel="stylesheet" href="theme-win.css">
+<link rel="stylesheet" href="theme-crt.css">
+<link rel="stylesheet" href="theme-ft.css">
+<link rel="stylesheet" href="theme-kvn.css">
+<link rel="stylesheet" href="theme-sat.css">
+<link rel="stylesheet" href="theme-wm.css">
+</head>
+<body>
+<a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Skip to content</a>
+<header class="top">
+  <a class="brand" href="#home" aria-label="SpectraNode home"><img src="icons/app.svg" alt="" width="30" height="30"><span>SpectraNode</span></a>
+  <div class="pagetitle" id="pagetitle"></div>
+  <span class="ot8-mark" title="Falcon Technix"><img src="ot8/falcon.webp" alt="" width="39" height="30"></span>
+  <time class="ot8-clock" id="ot8-clock" aria-hidden="true"><span class="ot8-t"><span class="ot8-hm"></span><span class="ot8-ss"></span></span><span class="ot8-d"></span></time>
+  <div class="topright">
+    <button class="netbadge" id="netbadge" type="button" aria-label="Network status" onclick="openDetail('net')"><i></i><span>Network ?</span></button>
+    <button class="gfxbadge" id="gfxbadge" type="button" title="Renderer and motion" aria-label="Renderer and motion" aria-expanded="false"><i></i><span>…</span></button>
+    <button class="themebtn" id="themebtn" type="button" title="Theme: follow the system, dark or light" aria-label="Theme">Auto</button>
+    <div class="conn" id="conn" title="Live connection to the hub" role="status"><i></i><span>connecting</span></div>
+  </div>
+</header>
+<div class="shell">
+  <nav id="nav" class="rail" aria-label="Screens" tabindex="-1">
+    <div class="navgrp">Live</div>
+    <a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Home</span></a>
+    <a href="#radios"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l9-5"/><circle cx="8" cy="14" r="2.5"/><path d="M14 12h4M14 16h4"/></svg><span>Radios</span></a>
+    <a href="#spectrum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M4 17l3-6 3 4 3-10 3 8 2-3 2 7"/></svg><span>Spectrum</span></a>
+    <a href="#scanner"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8 8a6 6 0 000 8M16 8a6 6 0 010 8M5 5a10 10 0 000 14M19 5a10 10 0 010 14"/></svg><span>Scanner</span></a>
+    <a href="#fm"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="M6 9l12-6"/><path d="M6 13h7M6 16h5"/><circle cx="17" cy="14.5" r="2.5"/></svg><span>FM</span></a>
+    <a href="#tests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7.5 15h9"/></svg><span>Tests</span></a>
+    <a href="#program"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="15" rx="2"/><path d="M10 7V2M10 12h4M10 15h4M10 18h4"/></svg><span>Program</span></a>
+    <a href="#lora"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20v-8"/><circle cx="12" cy="10" r="2"/><path d="M8.5 13.5a5 5 0 010-7M15.5 6.5a5 5 0 010 7M5.5 16.5a9 9 0 010-13M18.5 3.5a9 9 0 010 13"/></svg><span>LoRa</span></a>
+    <div class="navgrp">Heard</div>
+    <a href="#weather"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 000-8 6 6 0 00-11.3 1.5A3.3 3.3 0 007 18z"/><path d="M9 21l1-2M13 21l1-2"/></svg><span>Weather</span></a>
+    <a href="#sensors"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14V5a2 2 0 014 0v9a4 4 0 11-4 0z"/><path d="M12 11v6"/><path d="M17 6a5 5 0 010 6M19.5 3.5a8.5 8.5 0 010 11"/></svg><span>Sensors</span></a>
+    <a href="#hammap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19l6-9 4 5 3-4 7 8z"/><path d="M15 4v7"/><path d="M12.5 6.5a3.5 3.5 0 015 0M10.5 4.5a6.5 6.5 0 019 0"/></svg><span>Ham map</span></a>
+    <a href="#speakers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><path d="M16.5 6.5a4 4 0 010 5.5M19 4a7.5 7.5 0 010 10.5"/></svg><span>Speakers</span></a>
+    <a href="#codex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg><span>Codex</span></a>
+    <a href="#aircraft"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.9 0 1.4 1 1.4 2.4V9l7.6 4.4v2l-7.6-2.2V18l2.2 1.7V21L12 20l-3.6 1v-1.3L10.6 18v-4.8L3 15.4v-2L10.6 9V4.9c0-1.4.5-2.4 1.4-2.4z"/></svg><span>Aircraft</span><b class="navbadge" id="ac-badge" hidden></b></a>
+    <a href="#signals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/><path d="M8.5 11h5M11 8.5v5"/></svg><span>Signals</span></a>
+    <a href="#js8"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>JS8</span></a>
+    <div class="navgrp">Sky</div>
+    <a href="#passes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18c3-9 13-9 16 0"/><circle cx="12" cy="8.5" r="2"/><path d="M2 20h20"/></svg><span>Passes</span></a>
+    <a href="#sky"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a14 14 0 010 18M3 12h18"/><circle cx="17" cy="7" r="1.6" fill="currentColor"/></svg><span>Sky</span></a>
+    <a href="#map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l-6 2v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Map</span></a>
+    <a href="#iss"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M2 7h5v10H2zM17 7h5v10h-5zM7 12h2M15 12h2"/></svg><span>ISS</span></a>
+    <div class="navgrp">Station</div>
+    <a href="#hardware"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/><rect x="10" y="10" width="4" height="4" rx=".5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg><span>Hardware</span></a>
+    <a href="#storage"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="10" rx="1"/><rect x="13" y="3" width="8" height="6" rx="1"/><rect x="13" y="11" width="8" height="10" rx="1"/><rect x="3" y="15" width="8" height="6" rx="1"/></svg><span>Storage</span></a>
+    <a href="#apps"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><span>Apps</span></a>
+    <a href="#pointer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span>Pointer</span></a>
+    <a href="#settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>Settings</span></a>
+    <a href="/guide/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10a4 4 0 014 4v12H9a4 4 0 01-4-4z"/><path d="M5 16a4 4 0 014-4h10"/></svg><span>Guide</span></a>
+  </nav>
+  <!-- phones: thumb bar for the common screens; More opens the full list above as a sheet -->
+  <nav class="tabbar" id="tabbar" aria-label="Main screens">
+    <a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Home</span></a>
+    <a href="#radios"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l9-5"/><circle cx="8" cy="14" r="2.5"/><path d="M14 12h4M14 16h4"/></svg><span>Radios</span></a>
+    <a href="#spectrum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M4 17l3-6 3 4 3-10 3 8 2-3 2 7"/></svg><span>Spectrum</span></a>
+    <button type="button" id="tab-listen" aria-controls="au-dock" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="14" width="4" height="6" rx="1"/><rect x="17" y="14" width="4" height="6" rx="1"/></svg><span>Listen</span></button>
+    <button type="button" id="tab-more" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>More</span><b class="navbadge" id="ac-badge-m" hidden></b></button>
+  </nav>
+  <div class="navscrim" id="navscrim" hidden></div>
+<main id="main" tabindex="-1">
+  <!-- offline weather under the banner on every screen but Weather (ot8.js) -->
+  <div class="ot8-bar" id="ot8-bar" role="region" aria-label="Weather heard by this station" hidden></div>
+  <!-- Home -->
+  <section id="v-home" class="view">
+    <div class="tiles" id="tiles"></div>
+    <div class="hero">
+      <div class="card hero-globe"><div id="home-globe"></div><div class="hero-cap" id="home-globe-cap"></div></div>
+      <div class="hero-side">
+        <div class="card" id="home-radios"></div>
+        <div class="card" id="home-next"></div>
+      </div>
+    </div>
+    <div class="card wfcard">
+      <h2>Live spectrum <span class="small muted" id="home-wf-meta"></span><a href="#spectrum" class="h2link">open →</a></h2>
+      <div class="seg wf-pick" id="home-wf-pick" aria-label="Which radio"></div>
+      <div id="home-wf" class="wf-compact"></div>
+    </div>
+    <div class="cols">
+      <div class="card"><h2>Heard on air <a href="#scanner" class="h2link">scanner →</a></h2><div id="home-hits" class="hits"></div></div>
+      <div class="card"><h2>Latest image</h2><div id="ov-sstv"></div></div>
+    </div>
+    <div class="cols">
+      <div class="card"><h2>Nodes</h2><div id="nodes" class="nodes"></div></div>
+      <div class="card"><h2>Services</h2><div id="services" class="services"></div><h2 style="margin-top:16px">Latest JS8</h2><div id="ov-js8" class="feed compact"></div></div>
+    </div>
+  </section>
+
+  <!-- Radios: SDR tasks and timesharing -->
+  <section id="v-radios" class="view">
+    <p class="lede">Each dongle is shared by priority. A satellite pass beats a scanner lock, a lock beats a live waterfall, and the waterfall beats background work. When nothing needs a radio, it goes back to the task you give it here.</p>
+    <div class="tiles rd-sum" id="rd-sum"></div>
+    <div class="card" id="rd-diag-summary" hidden></div>
+    <div class="row gap wrap rd-srcs" id="rd-srcs"></div>
+    <div id="rd-devices" class="radio-grid"></div>
+    <div class="card" id="rd-ladder"></div>
+    <div class="card">
+      <div class="row between"><h2>Duty timeline</h2>
+        <div class="seg" id="rd-hours"><button data-h="3">3 h</button><button data-h="6" class="on">6 h</button><button data-h="12">12 h</button><button data-h="24">24 h</button></div></div>
+      <div id="rd-gantt" class="timeline"></div>
+      <div id="rd-legend" class="svlegend"></div>
+      <p class="small muted" id="rd-gantt-note"></p>
+    </div>
+  </section>
+
+  <!-- FM broadcast radio (fm.js, fmviz.js) -->
+  <section id="v-fm" class="view"><div id="fm-main"></div></section>
+
+  <!-- Scanner -->
+  <section id="v-scanner" class="view">
+    <div class="cols">
+      <div class="card" id="sc-state"></div>
+      <div class="card"><h2>Workers</h2><div id="sc-workers" class="workers"></div></div>
+    </div>
+    <div class="card">
+      <div class="row between"><h2>Heard <span class="small muted" id="sc-hit-count"></span></h2>
+        <div class="seg" id="sc-filter"><button data-f="all" class="on">All</button><button data-f="voice">Voice</button><button data-f="digital">Digital</button><button data-f="tx">Transcribed</button></div></div>
+      <div id="sc-hits" class="hits tall"></div>
+    </div>
+    <div class="card" id="sc-voicewatch"></div>
+    <div class="card" id="sc-echoes"></div>
+    <div class="card" id="sc-digital"></div>
+    <div class="card" id="sc-math"></div>
+    <div class="card">
+      <h2>Band occupancy by hour</h2>
+      <div class="svplot"><canvas id="sc-occ" class="occ"></canvas><div id="sc-occ-tip" class="svtip" hidden></div></div>
+      <p class="small muted" id="sc-occ-note"></p>
+    </div>
+    <div class="card">
+      <h2>Mapping sweeps, 24–1700 MHz</h2>
+      <canvas id="sc-rows" class="rows"></canvas>
+      <p class="small muted" id="sc-rows-note"></p>
+    </div>
+    <div class="card"><h2>Unlisted carriers</h2><table class="tbl" id="sc-disc"></table></div>
+    <div class="card"><h2>Changes over time</h2><p class="small muted" id="sc-chg-note"></p><table class="tbl" id="sc-chg"></table></div>
+  </section>
+
+  <!-- Off-grid weather, from NOAA Weather Radio -->
+  <section id="v-weather" class="view">
+    <div class="wx-hero card">
+      <canvas id="wx-sky" class="wx-skyc" aria-hidden="true"></canvas>
+      <div class="wx-prov" id="wx-prov"></div>
+      <div class="wx-nowrow" id="wx-now"></div>
+    </div>
+    <div id="wx-alerts" class="wx-alerts"></div>
+    <div class="card same-card" id="wx-same"></div>
+    <div class="card" id="wx-fc"></div>
+    <div class="cols">
+      <div class="card"><h2>Around the region</h2><div id="wx-map" class="wx-map" hidden></div><div id="wx-reg-list" class="wx-regs"></div></div>
+      <div class="card" id="wx-hist"></div>
+    </div>
+    <div class="wx-misc" id="wx-misc"></div>
+    <div id="wx-body"></div>
+  </section>
+
+  <!-- Radio programmer + trip planner -->
+  <section id="v-program" class="view">
+    <p class="lede">Read and write a Baofeng from this computer with its USB programming cable, and fill it with the repeaters, simplex and NOAA channels for wherever you're going. It works with CHIRP files both ways.</p>
+    <div class="card" id="pg-radio"></div>
+    <div class="card"><h2>Where you're going</h2><div class="pg-trip"><div id="pg-map" class="pg-map"></div><div id="pg-tripctl" class="pg-tripctl"></div></div></div>
+    <div class="card" id="pg-plan"></div>
+    <div class="card" id="pg-load" hidden></div>
+  </section>
+
+  <!-- Transmit tests -->
+  <section id="v-tests" class="view">
+    <p class="lede">Key up a handheld and see if the station hears it, how strong it comes in, and what the transcription makes of it. A test borrows a radio for a few minutes and puts everything back the way it was when it ends.</p>
+    <div id="tt-body"></div>
+  </section>
+
+  <!-- Sensors: rtl_433 + rtlamr decodes, per radio -->
+  <section id="v-sensors" class="view">
+    <p class="lede">Every transmitter the radios have decoded nearby: tire-pressure sensors on passing cars, the neighbors’ weather stations, electric, gas and water meters, alarm and door sensors, remotes and so on. All of it comes off the air, nothing here is from the internet. Tap any one for its readings, history and which radio heard it best.</p>
+    <div class="card" id="sn-vehicles"></div>
+    <div class="tiles" id="sn-tiles"></div>
+    <div class="card" id="sn-cmp" hidden></div>
+    <div class="card">
+      <div class="row between"><h2>Heard</h2>
+        <div class="row gap wrap"><input type="search" id="sn-q" class="sn-q" placeholder="Search model, id, radio…" aria-label="Search sensors">
+          <div class="seg" id="sn-sort"><button data-s="recent" class="on">Latest</button><button data-s="strong">Strongest</button><button data-s="count">Most heard</button><button data-s="new">Newest</button></div></div></div>
+      <div class="seg sn-cats" id="sn-owner" aria-label="Whose"></div>
+      <div class="seg sn-cats" id="sn-cat"></div>
+      <p class="small muted" id="sn-blurb"></p>
+      <div id="sn-grid" class="sn-grid"></div>
+    </div>
+    <div class="card" id="sn-rounds"></div>
+  </section>
+
+  <!-- Ham map: repeaters, NOAA and other voice transmitters with terrain paths (hammap.js) -->
+  <section id="v-hammap" class="view">
+    <div class="card hm-bar">
+      <div class="row between wrap gap"><h2>Ham map <span class="small muted" id="hm-count" role="status"></span></h2>
+        <div class="seg" id="hm-mode" role="group" aria-label="View"><button data-m="map" class="on" aria-pressed="true">Map</button><button data-m="3d" aria-pressed="false">3D terrain</button></div></div>
+      <div class="hm-chips" id="hm-kinds" role="group" aria-label="Kinds"></div>
+      <div class="hm-chips" id="hm-verds" role="group" aria-label="Verdicts"></div>
+    </div>
+    <div class="card hm-stage">
+      <div id="hm-map" class="hm-map"></div>
+      <div id="hm-3d" class="hm-3d" hidden></div>
+      <div id="hm-sel" class="hm-sel small" aria-live="polite"></div>
+    </div>
+    <div class="card"><div class="row between"><h2>Transmitters</h2><span class="small muted">nearest first</span></div><div class="d-raw"><table class="tbl clickable" id="hm-table"></table></div></div>
+    <div class="card hm-help" id="hm-help"></div>
+  </section>
+
+  <!-- Codex: everything transcribed, coalesced and in order -->
+  <section id="v-codex" class="view">
+    <div class="card cx-bar">
+      <div class="row between"><h2>Codex <span class="small muted" id="cx-count"></span></h2>
+        <input id="cx-q" class="cx-q" placeholder="search everything heard…" autocomplete="off" spellcheck="false"></div>
+      <div class="cx-chips" id="cx-chips"></div>
+    </div>
+    <div class="card"><div id="cx-list" class="cx-list"></div><div id="cx-more" class="cx-more small muted"></div></div>
+  </section>
+
+  <!-- Aircraft: our receivers only, enriched offline (ported from Duskfall) -->
+  <section id="v-aircraft" class="view">
+    <div class="acstats" id="acv-stats"></div>
+    <div class="card">
+      <div class="row between">
+        <h2>Aircraft <span class="small muted" id="acv-count"></span></h2>
+        <div class="row gap wrap">
+          <div class="seg" id="acv-filter"><button data-f="all" class="on">All</button><button data-f="mil">Military</button><button data-f="vip">Watchlist</button><button data-f="uat">UAT / ADS-R</button><button data-f="emerg">Emergency</button><button data-f="int">Interesting / LADD / PIA</button></div>
+          <input id="acv-q" class="cx-q" placeholder="callsign, hex, reg, type, operator…" autocomplete="off" spellcheck="false">
+        </div>
+      </div>
+      <div class="actable-wrap"><table class="tbl actable" id="acv-table"></table></div>
+      <div class="ac-legend" id="acv-legend"></div>
+    </div>
+    <div class="card">
+      <h2>History <span class="small muted">what our receivers heard, replayed from the track store</span></h2>
+      <form id="hist-form" class="svform">
+        <label>Day <input type="date" id="hist-date"></label>
+        <label>From <select id="hist-hour"></select></label>
+        <label>For <select id="hist-span"><option value="1" selected>1 h</option><option value="3">3 h</option><option value="6">6 h</option><option value="24">24 h</option></select></label>
+        <label>Filter <input id="hist-q" placeholder="callsign, hex, reg, type" autocomplete="off"></label>
+        <button class="btn primary">Load</button>
+        <button class="btn" type="button" id="hist-all">Replay all</button>
+        <span class="small muted" id="hist-note"></span>
+      </form>
+      <div class="hist-grid">
+        <div id="hist-list" class="hist-list"></div>
+        <div class="hist-mapwrap" id="hist-mapwrap" hidden>
+          <div id="hist-map" class="hist-map"></div>
+          <div class="hist-player" id="hist-player" hidden>
+            <button class="au-play" type="button" id="hist-play" aria-label="Play or pause the replay">&#x25B6;&#xFE0E;</button>
+            <input type="range" id="hist-slider" min="0" max="1000" value="0">
+            <span class="mono" id="hist-time"></span>
+            <select id="hist-speed"><option value="10">10×</option><option value="60" selected>60×</option><option value="300">300×</option><option value="1200">1200×</option></select>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="cols">
+      <div class="card"><h2>Alerts</h2><div id="acv-alerts" class="acals"></div></div>
+      <div class="card"><h2>Frequent visitors <span class="small muted">from our own history</span></h2><div id="acv-visitors"></div></div>
+    </div>
+  </section>
+
+  <!-- Handheld antenna pointer -->
+  <section id="v-pointer" class="view">
+    <div class="cols">
+      <div class="card">
+        <div class="row between"><h2>Antenna pointer</h2>
+          <div class="seg" id="pt-mode"><button data-m="sat">SAT</button><button data-m="air">AIR</button><button data-m="df">DF</button></div></div>
+        <div id="pt-dev"></div>
+        <div class="pt-skywrap"><canvas id="pt-sky" class="pt-sky"></canvas></div>
+        <div id="pt-err" class="pt-err"></div>
+        <div id="pt-read"></div>
+      </div>
+      <div class="card">
+        <h2>Target</h2>
+        <div id="pt-target"></div>
+        <h2 style="margin-top:16px">Heading calibration</h2>
+        <form id="pt-cal" class="svform">
+          <label>Declination (° east) <input id="pt-decl" type="number" step="0.1"></label>
+          <label>Heading offset (°) <input id="pt-off" type="number" step="0.1"></label>
+          <label>Min elevation (°) <input id="pt-minel" type="number" step="1" min="0" max="80"></label>
+          <button class="btn primary">Save</button>
+          <button class="btn" type="button" id="pt-zero">Zero the offset on this target</button>
+        </form>
+        <p class="small muted">The BNO055 reads magnetic north. West Virginia's declination is about −9° (NOAA's calculator gives yours). Point the boom at the target by ear or by eye and press the button to zero the mounting offset. <a href="/guide/#pointer">Build and wiring guide →</a></p>
+        <div class="small" id="pt-msg"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LoRa (Heltec V3, receive only) -->
+  <section id="v-lora" class="view">
+    <div class="card"><h2>LoRa receiver <span class="small muted">Heltec V3 · SX1262 · cmd/loranode</span></h2><div id="lr-status"></div></div>
+    <div class="card">
+      <div class="row between"><h2>902–928 MHz sweep</h2>
+        <form id="lr-sweep-form" class="svform lr-inline"><label>From <input id="lr-s0" size="6"></label><label>To <input id="lr-s1" size="6"></label><label>Step <input id="lr-ss" size="5"></label><button class="btn">Sweep</button></form></div>
+      <div id="lr-wf" class="lr-wf"></div>
+      <p class="small muted mono" id="lr-sweep-meta"></p>
+    </div>
+    <div class="cols">
+      <div class="card"><div class="row between"><h2>Meter</h2><form id="lr-meter-form" class="svform lr-inline"><label>MHz <input id="lr-mf" size="8"></label><button class="btn">Meter</button></form></div><div id="lr-meter"><div class="empty">Switch to METER for a live level.</div></div></div>
+      <div class="card"><div class="row between"><h2>Activity probe</h2><form id="lr-probe-form" class="svform lr-inline"><label>MHz <input id="lr-pf" size="8" value="906.875"></label><button class="btn">Probe</button></form></div><div id="lr-probe"><div class="empty">PROBE mode runs channel-activity detection over SF7–12 at 125, 250 and 500 kHz.</div></div></div>
+    </div>
+    <div class="card"><h2>Mesh nodes</h2><div id="lr-nodes"></div></div>
+    <div class="card"><h2>Packets</h2><div id="lr-packets"></div></div>
+  </section>
+
+  <!-- Settings -->
+  <section id="v-settings" class="view">
+    <div class="card"><h2>Storage</h2><div id="set-stats"></div></div>
+    <div class="card" id="set-form"></div>
+    <div class="card" id="set-ladder"></div>
+    <div class="card" id="set-look"></div>
+    <div class="card" id="set-credits">
+      <h2>Credits</h2>
+      <p>The banner, the clock type and the weather icons come from <b>On the 8's</b> (sworrl/frameo-mod, GPL-3.0), the WeatherStar-style weather display by the same author. That app builds on <b>WeatherStar 4000+</b> by Matt Walsh (netbymatt/ws4kp, MIT), forked from Mike Battaglia's original ws4kp.</p>
+      <ul class="small">
+        <li>Star4000 fonts: originally made by Nick Smith (TWCClassics), as shipped with ws4kp.</li>
+        <li>Condition and moon icons: Charles Abel and Nick Smith (TWCClassics) and Malek Masoud, as shipped with ws4kp.</li>
+        <li>Banner colours and shapes follow the ws4kp background graphics by Mike Battaglia.</li>
+        <li>Falcon mark: Falcon Technix (sworrl).</li>
+        <li>The WeatherSTAR 4000 belongs to The Weather Channel. This is a fan tribute with no connection to them, and none of their logos are used.</li>
+        <li>Weather shown here is only what this station hears: NOAA Weather Radio and the weather sensors in range. Moon phases are worked out on this device.</li>
+        <li>Body text in the On the 8's look: Atkinson Hyperlegible by the Braille Institute (SIL OFL 1.1).</li>
+        <li>Themes: Windows 95, 98, Me and XP, Rave, Retro and Unleashed after the falcontechnix.com modes and reviews.falcontechnix.com; the eleven KVN AUST mirror themes; the sat.falcontechnix colours; WanderMage’s Midnight. The Windows looks are drawn in CSS: no Microsoft logos, wallpapers or fonts are included.</li>
+        <li>Theme type (SIL OFL 1.1, via Fontsource): W95FA (Alina Sava), VT323 (Peter Hull), IBM Plex Mono (IBM), Share Tech Mono (Carrois Type Design), Inter (Rasmus Andersson), Orbitron (Matt McInerney), Space Grotesk (Florian Karsten), Quicksand (Andrew Paglinawan), Courier Prime (Alan Dague-Greene), Chakra Petch (Cadson Demak).</li>
+        <li>Also used: Big Shoulders Display and JetBrains Mono (SIL OFL 1.1), Leaflet (BSD-2-Clause), aircraft icons and data from tar1090 (GPL-3.0).</li>
+      </ul>
+      <p class="small muted">Licence texts: <a href="ot8/CREDITS.txt">asset notes</a> · <a href="ot8/LICENSE-ws4kp-MIT.txt">ws4kp (MIT)</a> · <a href="ot8/LICENSE-onthe8s-GPL-3.0.txt">On the 8's (GPL-3.0)</a> · <a href="vendor/fonts/CREDITS-themes.txt">theme fonts (OFL)</a></p>
+    </div>
+  </section>
+
+  <!-- Signal database -->
+  <!-- Speakers: who is talking on the voice watch (speakers.js); LAN only -->
+  <section id="v-speakers" class="view">
+    <p class="lede">Who’s been talking on the channels the voice watch listens to, how many different people each conversation had, and who you’ve heard before. It works from the voice and from the radio itself, with plain math, all on this station. Name people, mark yourself, and correct it when it guesses wrong: it learns from every answer.</p>
+    <div id="spk-main"><div class="card"><div class="empty">Loading…</div></div></div>
+  </section>
+
+  <section id="v-signals" class="view">
+    <div class="card" id="sg-stats"></div>
+    <div class="card">
+      <form id="sg-form" class="svform">
+        <label>Search <input id="sg-q" placeholder="callsign, name, city, MHz…" autocomplete="off"></label>
+        <label>Category <select id="sg-cat"><option value="">all categories</option></select></label>
+        <label>Within <select id="sg-radius"><option value="0">anywhere</option><option value="50">50 km</option><option value="100" selected>100 km</option><option value="250">250 km</option><option value="500">500 km</option></select></label>
+        <label class="inline"><input type="checkbox" id="sg-recv" checked> receivable here</label>
+        <button class="btn primary">Search</button>
+        <span class="small muted" id="sg-count"></span>
+      </form>
+      <table class="tbl" id="sg-table"><thead><tr><th>Frequency</th><th>Name</th><th>Category</th><th>Mode</th><th>Distance</th><th>Heard here</th></tr></thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <!-- Recorder passes -->
+  <section id="v-passes" class="view">
+    <div class="card">
+      <h2>Recorder schedule, next 24 h</h2>
+      <div id="ps-timeline" class="timeline"></div>
+      <table class="tbl" id="ps-table"><thead><tr><th>Satellite</th><th>Pipeline</th><th>AOS</th><th>Max el</th><th>Downlink</th><th></th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="card"><h2>Recordings</h2><div id="ps-recs" class="recs"></div></div>
+    <div class="cols">
+      <div class="card"><h2>Images</h2><div id="ps-gallery" class="gallery"></div></div>
+      <div class="card"><h2>Targets</h2><div id="ps-targets"></div></div>
+    </div>
+  </section>
+
+  <!-- Storage -->
+  <!-- Hardware: everything detected or known, with photos (hardware.js) -->
+  <section id="v-hardware" class="view">
+    <p class="lede">Everything the station can see plugged in, what it is, and the things it knows about that aren’t connected. Tap any of them for photos, specs and the FCC record.</p>
+    <div id="hw-body"><div class="empty">Looking…</div></div>
+  </section>
+
+  <section id="v-storage" class="view">
+    <div class="card">
+      <div class="row between"><h2>Disk usage <span class="pill" id="du-state">…</span></h2><button class="btn" id="du-refresh" type="button">Rescan</button></div>
+      <div id="du-df"></div>
+      <div id="du-crumbs" class="crumbs"></div>
+      <div class="du-wrap"><canvas id="du-map"></canvas><div id="du-tip" class="svtip dutip" hidden></div></div>
+      <div id="du-legend" class="svlegend"></div>
+      <p class="small muted" id="du-note"></p>
+    </div>
+    <div class="card"><h2>Lossless compression <span class="pill" id="ll-state">…</span></h2>
+      <p class="small muted">Recordings, images and caches are kept in the smallest form that decodes back to the exact original. Each file is checked bit for bit (pixel for pixel for images) before the original is deleted. The work runs one file at a time at low priority and stops around satellite passes.</p>
+      <table class="tbl" id="ll-list"></table>
+      <p class="small muted" id="ll-note"></p>
+    </div>
+    <div class="card"><h2>Largest items here</h2><table class="tbl" id="du-list"></table></div>
+  </section>
+
+  <!-- Map -->
+  <section id="v-map" class="view">
+    <div id="map"></div>
+    <div class="map-acpanel" id="map-acpanel"><div class="mp-head"><b>Aircraft</b> <span class="small muted mp-count"></span><label class="small mp-tog"><input type="checkbox" id="mp-alltrails"> all trails</label><a href="#aircraft" class="h2link">all →</a></div><div class="mp-scroll"><table class="tbl clickable"></table></div></div>
+    <div class="maplegend" id="maplegend"></div>
+  </section>
+
+  <!-- Sky: every tracked satellite -->
+  <section id="v-sky" class="view">
+    <div class="skytop">
+      <div class="card skymapcard">
+        <div id="skymap"></div>
+        <div class="maplegend" id="skylegend"></div>
+      </div>
+      <div class="card">
+        <h2>Overhead now <span class="pill" id="sky-up">…</span></h2>
+        <svg id="polar" viewBox="-118 -118 236 236" role="img" aria-label="Sky plot: satellites above the horizon, north up"></svg>
+        <div class="muted small" id="polar-note"></div>
+      </div>
+    </div>
+    <div class="skymid">
+      <div class="card">
+        <div class="row between">
+          <h2>Satellites</h2>
+          <div class="seg" id="sky-filter">
+            <button data-c="all" class="on">All</button>
+            <button data-c="station">Stations</button>
+            <button data-c="amateur">Amateur</button>
+            <button data-c="weather">Weather</button>
+            <button data-c="visual">Visual</button>
+          </div>
+        </div>
+        <table class="tbl sats" id="sats"><thead><tr><th>Satellite</th><th>Az</th><th>El</th><th>Range</th><th>Next pass</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div class="card" id="sat-detail"><div class="empty">Pick a satellite in the list for its passes and downlinks.</div></div>
+    </div>
+    <div class="card">
+      <div class="row between">
+        <h2>Passes, next 24 h</h2>
+        <div class="seg" id="pass-minel">
+          <button data-e="0">Any</button>
+          <button data-e="10" class="on">≥ 10°</button>
+          <button data-e="30">≥ 30°</button>
+        </div>
+      </div>
+      <div id="timeline" class="timeline"></div>
+      <table class="tbl" id="pass-table"><thead><tr><th>Satellite</th><th>AOS</th><th>Max el</th><th>Duration</th><th>Az</th><th></th></tr></thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <!-- ISS -->
+  <section id="v-iss" class="view">
+    <div class="cols">
+      <div class="card">
+        <h2>ISS SSTV <span class="pill" id="iss-state">…</span></h2>
+        <div id="iss-summary" class="kv"></div>
+        <div class="row gap">
+          <button id="iss-toggle" class="btn">…</button>
+          <span class="muted small">Arm during announced ARISS SSTV events (ariss.org).</span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Upcoming passes</h2>
+        <table class="tbl" id="passes"><thead><tr><th>AOS</th><th>Max el</th><th>Duration</th><th>Az</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+    <div class="card"><h2>Gallery</h2><div id="gallery" class="gallery"></div></div>
+  </section>
+
+  <!-- Spectrum surveys -->
+  <section id="v-spectrum" class="view">
+    <div class="card">
+      <div class="row between">
+        <h2>Live spectrum <span class="small muted" id="lv-status"></span></h2>
+        <div class="seg" id="lv-mode"><button data-m="follow">Follow scanner</button><button data-m="live">Live</button><button data-m="sweep">Sweep</button><button data-m="stop">Stop</button></div>
+      </div>
+      <form id="lv-form" class="svform lvform">
+        <label>Center MHz <input id="lv-center" inputmode="decimal" size="10"></label>
+        <label>Span <select id="lv-span"><option value="2400000">2.4 MHz</option><option value="1000000">1 MHz</option><option value="250000">250 kHz</option><option value="50000">50 kHz</option><option value="10000">10 kHz</option></select></label>
+        <label>SDR <select id="lv-dev"></select></label>
+        <button class="btn primary">Tune</button>
+        <div class="bands" id="lv-presets"></div>
+      </form>
+      <div id="lv-wf" class="wf-big"></div>
+      <div class="row between small muted lvfoot">
+        <span id="lv-meta"></span>
+        <span>range <input type="range" id="lv-dbmin" min="-140" max="-40" value="-110"> <input type="range" id="lv-dbmax" min="-80" max="0" value="-20"> <span id="lv-dbv">-110 … -20 dB</span></span>
+        <span id="lv-fps"></span>
+      </div>
+      <p class="small muted">Live mode borrows a dongle at spectrum priority. Background duty yields to it, passes and scanner locks still win. In live mode, tap the waterfall to retune there.</p>
+    </div>
+    <div class="cols">
+      <div class="card">
+        <h2>Antenna survey <span class="pill" id="sv-state">idle</span></h2>
+        <form id="sv-form" class="svform">
+          <label>Label <input id="sv-label" required maxlength="40" placeholder="inside, window, roof…"></label>
+          <label>Range <select id="sv-preset">
+            <option value="24,1700,100,90">Full 24–1700 MHz · 100 kHz</option>
+            <option value="88,470,25,60">VHF/UHF 88–470 MHz · 25 kHz</option>
+            <option value="430,445,5,60">70 cm / ISS 430–445 MHz · 5 kHz</option>
+            <option value="144,148,2,45">2 m 144–148 MHz · 2 kHz</option>
+            <option value="1080,1100,10,45">ADS-B 1080–1100 MHz · 10 kHz</option>
+            <option value="87,108,50,30">FM broadcast 87–108 MHz · 50 kHz</option>
+          </select></label>
+          <label>Seconds <input id="sv-secs" type="number" min="10" max="600" value="90"></label>
+          <button class="btn primary" id="sv-go">Start survey</button>
+        </form>
+        <p class="muted small" id="sv-msg">Sweeps the ISS dongle at a fixed gain, so surveys from different antenna spots compare directly. It won't start when an ISS pass is due.</p>
+      </div>
+      <div class="card">
+        <h2>Surveys <span class="muted small">tick up to four to compare</span></h2>
+        <div id="sv-list" class="svlist"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row between">
+        <h2>Spectrum</h2>
+        <div class="row gap">
+          <div class="seg" id="sv-stat"><button data-v="mean" class="on">Average</button><button data-v="max">Peak hold</button></div>
+          <div class="bands" id="sv-zoom"></div>
+        </div>
+      </div>
+      <div class="svplot"><canvas id="sv-canvas" height="320"></canvas><div id="sv-tip" class="svtip" hidden></div></div>
+      <div id="sv-legend" class="svlegend"></div>
+    </div>
+    <div class="card">
+      <h2>Band comparison <span class="muted small">peak and noise floor in dB. Δ is each survey minus the first one ticked</span></h2>
+      <table class="tbl" id="sv-bands"></table>
+    </div>
+  </section>
+
+  <!-- JS8 -->
+  <section id="v-js8" class="view">
+    <div class="cols js8top">
+      <div class="card">
+        <h2>Receiver</h2>
+        <div id="js8-rx" class="kv"></div>
+        <div class="bands" id="bands"></div>
+      </div>
+      <div class="card" id="tx-card">
+        <h2>Transmit</h2>
+        <div id="tx-status" class="muted small"></div>
+        <form id="tx-form" class="txform">
+          <input id="tx-to" placeholder="@GHOSTNET or callsign" autocomplete="off" spellcheck="false">
+          <input id="tx-text" placeholder="message" autocomplete="off">
+          <button class="btn primary" type="submit">Send</button>
+        </form>
+        <div id="tx-result" class="small"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row between">
+        <h2>Traffic</h2>
+        <div class="seg" id="js8-filter">
+          <button data-f="directed" class="on">Directed</button>
+          <button data-f="nets">Watched nets</button>
+          <button data-f="all">All band text</button>
+        </div>
+      </div>
+      <div id="js8-feed" class="feed"></div>
+    </div>
+    <div class="card">
+      <h2>Heard stations <span class="muted small">(24 h)</span></h2>
+      <table class="tbl" id="heard"><thead><tr><th>Call</th><th>Grid</th><th>SNR</th><th>Freq</th><th>Last heard</th></tr></thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <!-- Apps -->
+  <section id="v-apps" class="view">
+    <div class="seg" id="apptabs"></div>
+    <div class="appframe"><iframe id="appframe" title="Embedded app"></iframe></div>
+    <p class="muted small" id="applink"></p>
+  </section>
+</main>
+</div>
+
+<script src="vendor/leaflet.js"></script>
+<script src="gfx.js"></script>
+<script src="atlasmap.js"></script>
+<script src="app.js"></script>
+<script src="motion.js"></script>
+<script src="overflowprobe.js"></script>
+<script src="detail.js"></script>
+<script src="views.js"></script>
+<script src="onair.js"></script>
+<script src="aircraftSvgs.js"></script>
+<script src="aircraft.js"></script>
+<script src="acclass.js"></script>
+<script src="acmap.js"></script>
+<script src="wx.js"></script>
+<script src="ot8.js"></script>
+<script src="theme.js"></script>
+<script src="sensors.js"></script>
+<script src="tests.js"></script>
+<script src="vehicles.js"></script>
+<script src="alerts.js"></script>
+<script src="wxalerts.js"></script>
+<script src="wxplace.js"></script>
+<script type="module" src="program.js"></script>
+<script src="audio.js"></script>
+<script src="settings.js"></script>
+<script src="pointer.js"></script>
+<script src="globe.js"></script>
+<script src="lora.js"></script>
+<script src="radios.js"></script>
+<script src="ladder.js"></script>
+<script src="usbrecover.js"></script>
+<script src="hwicons.js"></script>
+<script src="hwphotos.js"></script>
+<script src="hardware.js"></script>
+<script src="fft.js"></script>
+<script src="fftviews.js"></script>
+<script src="linkmath.js"></script>
+<script src="hammap.js"></script>
+<script src="digital.js"></script>
+<script src="echoes.js"></script>
+<script src="tones.js"></script>
+<script src="mathnotes.js"></script>
+<script src="specov.js"></script>
+<script src="speakers.js"></script>
+<script src="hamcalls.js"></script>
+<script src="listenviz.js"></script>
+<script src="cleanup.js"></script>
+<script src="fmviz.js"></script>
+<script src="fm.js"></script>
+<script src="fmhome.js"></script>
+<script src="boot.js"></script>
+</body>
+</html>

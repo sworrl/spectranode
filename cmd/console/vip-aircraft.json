@@ -1,0 +1,1261 @@
+{
+ "_source": "Ported from Duskfall backend/app/services/vip_aircraft.py (same author). Matching order: ICAO hex (confidence 1.0), callsign pattern (0.9), aircraft type (0.7).",
+ "hex_codes": {
+  "ae4c44": {
+   "name": "SAM 28000 (VC-25A)",
+   "category": "POTUS",
+   "type": "VC-25A",
+   "note": "Air Force One airframe 1"
+  },
+  "ae4c45": {
+   "name": "SAM 29000 (VC-25A)",
+   "category": "POTUS",
+   "type": "VC-25A",
+   "note": "Air Force One airframe 2"
+  },
+  "ae041a": {
+   "name": "NAOC 73-1676 (E-4B)",
+   "category": "DOOMSDAY",
+   "type": "E-4B",
+   "note": "Nightwatch — nuclear command"
+  },
+  "ae041b": {
+   "name": "NAOC 73-1677 (E-4B)",
+   "category": "DOOMSDAY",
+   "type": "E-4B",
+   "note": "Nightwatch — nuclear command"
+  },
+  "ae041c": {
+   "name": "NAOC 74-0787 (E-4B)",
+   "category": "DOOMSDAY",
+   "type": "E-4B",
+   "note": "Nightwatch — nuclear command"
+  },
+  "ae0417": {
+   "name": "NAOC 75-0125 (E-4B)",
+   "category": "DOOMSDAY",
+   "type": "E-4B",
+   "note": "Nightwatch — nuclear command"
+  },
+  "ae0415": {
+   "name": "TACAMO (E-6B)",
+   "category": "DOOMSDAY",
+   "type": "E-6B",
+   "note": "Mercury — nuclear comms relay to SSBNs"
+  },
+  "ae0416": {
+   "name": "TACAMO (E-6B)",
+   "category": "DOOMSDAY",
+   "type": "E-6B",
+   "note": "Mercury — nuclear comms relay to SSBNs"
+  },
+  "ae0412": {
+   "name": "TACAMO (E-6B)",
+   "category": "DOOMSDAY",
+   "type": "E-6B",
+   "note": "Mercury — nuclear comms relay to SSBNs"
+  },
+  "ae0413": {
+   "name": "TACAMO (E-6B)",
+   "category": "DOOMSDAY",
+   "type": "E-6B",
+   "note": "Mercury — nuclear comms relay to SSBNs"
+  },
+  "ae0414": {
+   "name": "TACAMO (E-6B)",
+   "category": "DOOMSDAY",
+   "type": "E-6B",
+   "note": "Mercury — nuclear comms relay to SSBNs"
+  },
+  "ae0442": {
+   "name": "AWACS (E-3B)",
+   "category": "AWACS",
+   "type": "E-3B",
+   "note": "Sentry — airborne warning and control"
+  },
+  "ae0443": {
+   "name": "AWACS (E-3B)",
+   "category": "AWACS",
+   "type": "E-3B",
+   "note": "Sentry — airborne warning and control"
+  },
+  "ae4c46": {
+   "name": "SAM C-32A",
+   "category": "VIP",
+   "type": "C-32A",
+   "note": "Air Force Two airframe (VP transport)"
+  },
+  "ae4c47": {
+   "name": "SAM C-32A",
+   "category": "VIP",
+   "type": "C-32A",
+   "note": "Air Force Two airframe (VP transport)"
+  },
+  "a835af": {
+   "reg": "N628TS",
+   "name": "Elon Musk — G650 ER",
+   "category": "BILLIONAIRE",
+   "type": "G650",
+   "note": "Falcon Landing LLC — Tesla/SpaceX"
+  },
+  "ac39d6": {
+   "reg": "N887WM",
+   "name": "Bill Gates — G650 ER",
+   "category": "BILLIONAIRE",
+   "type": "G650",
+   "note": "Cascade Investment #1"
+  },
+  "a17907": {
+   "reg": "N194WM",
+   "name": "Bill Gates — G650 ER",
+   "category": "BILLIONAIRE",
+   "type": "G650",
+   "note": "Cascade Investment #2"
+  },
+  "aa3908": {
+   "reg": "N758PB",
+   "name": "Jeff Bezos — G650 ER",
+   "category": "BILLIONAIRE",
+   "type": "G650",
+   "note": "Poplar Glen LLC"
+  },
+  "a9247d": {
+   "reg": "N68885",
+   "name": "Mark Zuckerberg — G650 ER",
+   "category": "BILLIONAIRE",
+   "type": "G650",
+   "note": "Solairus Aviation"
+  },
+  "ab2404": {
+   "reg": "N817GS",
+   "name": "Larry Ellison — G650",
+   "category": "BILLIONAIRE",
+   "type": "G650",
+   "note": "Oracle exec"
+  },
+  "a89621": {
+   "reg": "N652WE",
+   "name": "Eric Schmidt — G650 ER",
+   "category": "BILLIONAIRE",
+   "type": "G650",
+   "note": "ex-Google"
+  },
+  "a21084": {
+   "reg": "N232G",
+   "name": "Sergey Brin — G650",
+   "category": "BILLIONAIRE",
+   "type": "G650",
+   "note": "Google co-founder"
+  },
+  "a88d6a": {
+   "reg": "N650HA",
+   "name": "Marc Benioff — G650 ER",
+   "category": "BILLIONAIRE",
+   "type": "G650",
+   "note": "Salesforce CEO"
+  },
+  "acc306": {
+   "reg": "N921MT",
+   "name": "Mark Cuban — Global 6000",
+   "category": "BILLIONAIRE",
+   "type": "GL6T",
+   "note": "Mavericks owner"
+  },
+  "a63665": {
+   "reg": "N5MV",
+   "name": "Michael Bloomberg — Falcon 900EX EASy",
+   "category": "BILLIONAIRE",
+   "type": "F9EX",
+   "note": "Bloomberg LP #1"
+  },
+  "a5bf2c": {
+   "reg": "N47EG",
+   "name": "Michael Bloomberg — Falcon 900LX",
+   "category": "BILLIONAIRE",
+   "type": "F9LX",
+   "note": "Bloomberg LP #2"
+  },
+  "aadd32": {
+   "reg": "N8AG",
+   "name": "Michael Bloomberg — Falcon 900LX",
+   "category": "BILLIONAIRE",
+   "type": "F9LX",
+   "note": "Bloomberg LP #3"
+  },
+  "a1e50a": {
+   "reg": "N221DG",
+   "name": "David Geffen — G650",
+   "category": "BILLIONAIRE",
+   "type": "G650",
+   "note": "DreamWorks co-founder"
+  },
+  "ab772b": {
+   "reg": "N838MF",
+   "name": "Ronald Perelman — G650",
+   "category": "BILLIONAIRE",
+   "type": "G650",
+   "note": "MacAndrews & Forbes"
+  },
+  "ac145b": {
+   "reg": "N878DB",
+   "name": "Peter Thiel — G550",
+   "category": "BILLIONAIRE",
+   "type": "G550",
+   "note": "Founders Fund"
+  },
+  "a97659": {
+   "reg": "N709DS",
+   "name": "Steve Ballmer — G650 ER",
+   "category": "BILLIONAIRE",
+   "type": "G650",
+   "note": "Clippers owner / ex-MSFT"
+  },
+  "a000e8": {
+   "reg": "N1KE",
+   "name": "Phil Knight — G650",
+   "category": "BILLIONAIRE",
+   "type": "G650",
+   "note": "Nike founder"
+  },
+  "a00050": {
+   "reg": "N1DC",
+   "name": "Jerry Jones — GV",
+   "category": "BILLIONAIRE",
+   "type": "GLF5",
+   "note": "Cowboys owner"
+  },
+  "a0998a": {
+   "reg": "N138GL",
+   "name": "George Lucas — G550",
+   "category": "BILLIONAIRE",
+   "type": "G550",
+   "note": "Lucasfilm founder"
+  },
+  "a21fe6": {
+   "reg": "N236MJ",
+   "name": "Michael Jordan — G550",
+   "category": "BILLIONAIRE",
+   "type": "G550",
+   "note": "Hornets owner / Air Jordan"
+  },
+  "ac643b": {
+   "reg": "N898NC",
+   "name": "Rupert Murdoch — G650 ER",
+   "category": "BILLIONAIRE",
+   "type": "G650",
+   "note": "News Corp"
+  },
+  "ac701e": {
+   "reg": "N900KS",
+   "name": "Steven Spielberg — G650 ER",
+   "category": "BILLIONAIRE",
+   "type": "G650",
+   "note": "Director / Amblin"
+  },
+  "a95892": {
+   "reg": "N701DB",
+   "name": "Dan Bilzerian — GIV",
+   "category": "BILLIONAIRE",
+   "type": "GLF4",
+   "note": "Poker / Ignite"
+  },
+  "ac1d80": {
+   "reg": "N88WR",
+   "name": "Steve Wynn — G550",
+   "category": "BILLIONAIRE",
+   "type": "G550",
+   "note": "Wynn Resorts"
+  },
+  "aa3410": {
+   "reg": "N757AF",
+   "name": "Donald Trump — 757-2J4/W",
+   "category": "POLITICIAN",
+   "type": "B752",
+   "note": "Trump Force One"
+  },
+  "ad18d5": {
+   "reg": "N943FL",
+   "name": "Ron DeSantis — Citation Latitude",
+   "category": "POLITICIAN",
+   "type": "C68A",
+   "note": "FL Gov / political travel"
+  },
+  "ac64c6": {
+   "reg": "N898TS",
+   "name": "Taylor Swift — Falcon 900",
+   "category": "CELEBRITY",
+   "type": "F900",
+   "note": "Sold 2024, kept here historic"
+  },
+  "aa5bc4": {
+   "reg": "N767CJ",
+   "name": "Drake — 767-24QER",
+   "category": "CELEBRITY",
+   "type": "B762",
+   "note": "Air Drake"
+  },
+  "a55b0c": {
+   "reg": "N444SC",
+   "name": "Jay-Z — GV",
+   "category": "CELEBRITY",
+   "type": "GLF5",
+   "note": "Roc Nation"
+  },
+  "a18845": {
+   "reg": "N1980K",
+   "name": "Kim Kardashian — G650",
+   "category": "CELEBRITY",
+   "type": "G650",
+   "note": "Kardashian Air"
+  },
+  "ab0a46": {
+   "reg": "N810KJ",
+   "name": "Kylie Jenner — Global 7500",
+   "category": "CELEBRITY",
+   "type": "GL7T",
+   "note": "Kylie Air"
+  },
+  "a988ec": {
+   "reg": "N713TS",
+   "name": "Travis Scott — Lineage 1000",
+   "category": "CELEBRITY",
+   "type": "E190",
+   "note": "Cactus Jack"
+  },
+  "a6d9e0": {
+   "reg": "N540W",
+   "name": "Oprah Winfrey — G650 ER",
+   "category": "CELEBRITY",
+   "type": "G650",
+   "note": "Harpo"
+  },
+  "a3e6f0": {
+   "reg": "N350XX",
+   "name": "Tom Cruise — Challenger 300",
+   "category": "CELEBRITY",
+   "type": "CL30",
+   "note": "Top Gun era"
+  },
+  "a5d041": {
+   "reg": "N474D",
+   "name": "Lady Gaga — G550",
+   "category": "CELEBRITY",
+   "type": "G550",
+   "note": "Haus of Gaga"
+  },
+  "a0f9e7": {
+   "reg": "N162JC",
+   "name": "Jim Carrey — GV",
+   "category": "CELEBRITY",
+   "type": "GLF5",
+   "note": "Actor"
+  },
+  "a55b7f": {
+   "reg": "N444WT",
+   "name": "Matt Damon — Global 7500",
+   "category": "CELEBRITY",
+   "type": "GL7T",
+   "note": "Actor"
+  },
+  "a0aefd": {
+   "reg": "N143MW",
+   "name": "Mark Wahlberg — Global Express",
+   "category": "CELEBRITY",
+   "type": "GLEX",
+   "note": "Actor / Wahlburgers"
+  },
+  "a7c336": {
+   "reg": "N6GU",
+   "name": "Harrison Ford — Citation Sovereign",
+   "category": "CELEBRITY",
+   "type": "C680",
+   "note": "Pilot himself"
+  },
+  "a1820b": {
+   "reg": "N1969C",
+   "name": "Diddy — G550",
+   "category": "CELEBRITY",
+   "type": "G550",
+   "note": "Bad Boy / Combs Enterprises"
+  },
+  "a950c0": {
+   "reg": "N7KC",
+   "name": "Kenny Chesney — Falcon 900EX",
+   "category": "CELEBRITY",
+   "type": "F9EX",
+   "note": "Country"
+  },
+  "a97aa5": {
+   "reg": "N71KR",
+   "name": "Kid Rock — Challenger 601-3R",
+   "category": "CELEBRITY",
+   "type": "CL61",
+   "note": "Rock/country"
+  },
+  "a6503c": {
+   "reg": "N506AB",
+   "name": "Luke Bryan — Learjet 60",
+   "category": "CELEBRITY",
+   "type": "LJ60",
+   "note": "Country"
+  },
+  "ad540a": {
+   "reg": "N958TB",
+   "name": "Blake Shelton — G300",
+   "category": "CELEBRITY",
+   "type": "G300",
+   "note": "Country / The Voice"
+  },
+  "a35206": {
+   "reg": "N313AR",
+   "name": "Alex Rodriguez — GIV-SP",
+   "category": "CELEBRITY",
+   "type": "GLF4",
+   "note": "MLB / A-Rod Corp"
+  },
+  "a0cf7a": {
+   "reg": "N151SD",
+   "name": "Floyd Mayweather — GIV-SP",
+   "category": "CELEBRITY",
+   "type": "GLF4",
+   "note": "Boxer / TMT"
+  },
+  "a4a848": {
+   "reg": "N4DP",
+   "name": "Dr. Phil — GIV",
+   "category": "CELEBRITY",
+   "type": "GLF4",
+   "note": "Peteski Productions"
+  },
+  "a7135e": {
+   "reg": "N555QB",
+   "name": "Judge Judy — Citation X+",
+   "category": "CELEBRITY",
+   "type": "C750",
+   "note": "Judge Sheindlin"
+  },
+  "ab28c5": {
+   "reg": "N818TH",
+   "name": "Tommy Hilfiger — Falcon 900EX EASy",
+   "category": "CELEBRITY",
+   "type": "F9EX",
+   "note": "Fashion"
+  },
+  "43ea4a": {
+   "reg": "M-EDZE",
+   "name": "Elton John — Global Express",
+   "category": "CELEBRITY",
+   "type": "GLEX",
+   "note": "Isle of Man registry"
+  },
+  "aaf1d8": {
+   "reg": "N804MM",
+   "name": "Madonna — Gulfstream",
+   "category": "CELEBRITY",
+   "type": "GLF4",
+   "note": "Pop / Material Girl"
+  },
+  "ab289b": {
+   "reg": "N818RR",
+   "name": "Rihanna — Gulfstream",
+   "category": "CELEBRITY",
+   "type": "GLF5",
+   "note": "Fenty"
+  },
+  "a05bea": {
+   "reg": "N122JB",
+   "name": "Justin Bieber — Gulfstream",
+   "category": "CELEBRITY",
+   "type": "GLF4",
+   "note": "Pop"
+  },
+  "a0524f": {
+   "reg": "N12KW",
+   "name": "Kanye West / Ye — Gulfstream",
+   "category": "CELEBRITY",
+   "type": "GLF5",
+   "note": "Donda / Yeezy"
+  },
+  "a13ff4": {
+   "reg": "N18SS",
+   "name": "Stephen A. Smith — Citation",
+   "category": "CELEBRITY",
+   "type": "C56X",
+   "note": "ESPN"
+  },
+  "a674dc": {
+   "reg": "N515JT",
+   "name": "Justin Timberlake — Gulfstream",
+   "category": "CELEBRITY",
+   "type": "GLF4",
+   "note": "Pop"
+  },
+  "aa84a9": {
+   "reg": "N777SS",
+   "name": "George Soros — Gulfstream",
+   "category": "BILLIONAIRE",
+   "type": "GLF5",
+   "note": "Open Society Foundations"
+  },
+  "a00200": {
+   "reg": "N1WK",
+   "name": "Charles Koch — Falcon",
+   "category": "BILLIONAIRE",
+   "type": "F2TH",
+   "note": "Koch Industries"
+  },
+  "395587": {
+   "reg": "F-GVMH",
+   "name": "Bernard Arnault — Falcon",
+   "category": "BILLIONAIRE",
+   "type": "F900",
+   "note": "LVMH (France reg)"
+  },
+  "a00133": {
+   "reg": "N1NE",
+   "name": "Robert Kraft — Boeing 767",
+   "category": "BILLIONAIRE",
+   "type": "B762",
+   "note": "Patriots owner"
+  },
+  "4844a1": {
+   "reg": "P4-BDL",
+   "name": "Roman Abramovich — 787-8",
+   "category": "BILLIONAIRE",
+   "type": "B788",
+   "note": "SANCTIONED — DOJ seizure warrant (Aruba reg)"
+  },
+  "4d0207": {
+   "reg": "LX-RAY",
+   "name": "Roman Abramovich — G650ER",
+   "category": "BILLIONAIRE",
+   "type": "G650",
+   "note": "SANCTIONED — DOJ seizure warrant (Luxembourg reg)"
+  },
+  "157716": {
+   "reg": "RA-96022",
+   "name": "Putin / Russian Special Flight Squadron — Il-96-300PU",
+   "category": "POLITICIAN",
+   "type": "IL96",
+   "note": "Russian presidential fleet"
+  },
+  "157717": {
+   "reg": "RA-96023",
+   "name": "Putin / Russian Special Flight Squadron — Il-96-300",
+   "category": "POLITICIAN",
+   "type": "IL96",
+   "note": "Russian presidential fleet"
+  },
+  "157718": {
+   "reg": "RA-96024",
+   "name": "Putin / Russian Special Flight Squadron — Il-96-300PU",
+   "category": "POLITICIAN",
+   "type": "IL96",
+   "note": "Russian presidential fleet"
+  },
+  "157719": {
+   "reg": "RA-96025",
+   "name": "Putin / Russian Special Flight Squadron — Il-96-300",
+   "category": "POLITICIAN",
+   "type": "IL96",
+   "note": "Russian presidential fleet"
+  },
+  "157711": {
+   "reg": "RA-96017",
+   "name": "Putin / Russian Special Flight Squadron — Il-96-300",
+   "category": "POLITICIAN",
+   "type": "IL96",
+   "note": "Russian presidential fleet"
+  },
+  "710333": {
+   "reg": "HZ-HM1",
+   "name": "Saudi Royal Flight (King / MBS) — 747-468",
+   "category": "POLITICIAN",
+   "type": "B744",
+   "note": "Primary Saudi royal flight"
+  },
+  "710322": {
+   "reg": "HZ-HM1B",
+   "name": "Saudi Royal Flight — 747SP",
+   "category": "POLITICIAN",
+   "type": "B74S",
+   "note": "Saudi royal flight"
+  },
+  "710336": {
+   "reg": "HZ-HM1C",
+   "name": "Saudi Royal Flight — 747-300",
+   "category": "POLITICIAN",
+   "type": "B743",
+   "note": "Saudi royal flight"
+  },
+  "780d29": {
+   "reg": "B-2479",
+   "name": "Xi Jinping / Air China — 747-8I",
+   "category": "POLITICIAN",
+   "type": "B748",
+   "note": "Chinese state transport"
+  },
+  "780d2b": {
+   "reg": "B-2480",
+   "name": "Xi Jinping / Air China — 747-8I",
+   "category": "POLITICIAN",
+   "type": "B748",
+   "note": "Chinese state transport"
+  },
+  "aa40de": {
+   "reg": "N76TF",
+   "name": "Trump Organization — Cessna",
+   "category": "POLITICIAN",
+   "type": "C56X",
+   "note": "Trump Org fleet"
+  },
+  "3b76ae": {
+   "reg": "F-RARF",
+   "name": "Macron / French Republic — A330-200",
+   "category": "POLITICIAN",
+   "type": "A332",
+   "note": "French Air Force — official PR aircraft"
+  },
+  "3b770d": {
+   "reg": "F-RAFA",
+   "name": "French Republic — Falcon 7X",
+   "category": "POLITICIAN",
+   "type": "FA7X",
+   "note": "French Air Force VIP"
+  },
+  "3b76b3": {
+   "reg": "F-RAFB",
+   "name": "French Republic — Falcon 7X",
+   "category": "POLITICIAN",
+   "type": "FA7X",
+   "note": "French Air Force VIP"
+  },
+  "43c6f9": {
+   "reg": "ZZ336",
+   "name": "UK PM Voyager 'Vespina' — A330 MRTT",
+   "category": "POLITICIAN",
+   "type": "A332",
+   "note": "RAF Brize Norton 10 Sqn — PM VIP"
+  },
+  "407798": {
+   "reg": "G-XWBB",
+   "name": "UK Government BBJ — Boeing 737",
+   "category": "POLITICIAN",
+   "type": "B737",
+   "note": "UK Gov VIP (BA-operated)"
+  },
+  "33fdc2": {
+   "reg": "MM62293",
+   "name": "Italian Republic — A340-500",
+   "category": "POLITICIAN",
+   "type": "A345",
+   "note": "Aeronautica Militare 31 Stormo"
+  },
+  "33ffc1": {
+   "reg": "MM62209",
+   "name": "Italian Republic — A319 CJ",
+   "category": "POLITICIAN",
+   "type": "A319",
+   "note": "Aeronautica Militare 31 Stormo"
+  },
+  "7386c0": {
+   "reg": "4X-ISR",
+   "name": "Netanyahu / Israeli PM — 767 'Wing of Zion'",
+   "category": "POLITICIAN",
+   "type": "B763",
+   "note": "Israeli Air Force — PM aircraft"
+  },
+  "06a1e4": {
+   "reg": "A7-HBJ",
+   "name": "Qatar Amiri / Erdogan gift — 747-8I",
+   "category": "POLITICIAN",
+   "type": "B748",
+   "note": "Qatar Amiri Flight — Erdogan's '$400M gift'"
+  },
+  "06a001": {
+   "reg": "A7-HHK",
+   "name": "Qatar Amiri Flight — 747-8I",
+   "category": "POLITICIAN",
+   "type": "B748",
+   "note": "Qatar Emir Tamim transport"
+  },
+  "06a0a4": {
+   "reg": "A7-MBK",
+   "name": "Qatar Amiri / Executive — 747-8I",
+   "category": "POLITICIAN",
+   "type": "B748",
+   "note": "Qatar VIP"
+  },
+  "8960ae": {
+   "reg": "A6-MMM",
+   "name": "UAE Presidential — 747-8I",
+   "category": "POLITICIAN",
+   "type": "B748",
+   "note": "Dubai Air Wing / MBZ"
+  },
+  "89636e": {
+   "reg": "A6-PFC",
+   "name": "UAE Presidential Flight — 747-8I",
+   "category": "POLITICIAN",
+   "type": "B748",
+   "note": "UAE Presidential Flight"
+  },
+  "89652f": {
+   "reg": "A6-HHH",
+   "name": "UAE Presidential — A330",
+   "category": "POLITICIAN",
+   "type": "A330",
+   "note": "Dubai Air Wing"
+  },
+  "4bd24b": {
+   "reg": "TC-TRK",
+   "name": "Erdogan / Turkish Republic — A340",
+   "category": "POLITICIAN",
+   "type": "A343",
+   "note": "Government of Turkey VIP"
+  },
+  "4b85c1": {
+   "reg": "TC-ANA",
+   "name": "Turkish Republic — A330",
+   "category": "POLITICIAN",
+   "type": "A330",
+   "note": "Government of Turkey VIP"
+  },
+  "87c002": {
+   "reg": "80-1111",
+   "name": "Japanese Government — 777-300ER",
+   "category": "POLITICIAN",
+   "type": "B77W",
+   "note": "JASDF 701 Hikotai — PM VIP"
+  },
+  "87c003": {
+   "reg": "80-1112",
+   "name": "Japanese Government — 777-300ER",
+   "category": "POLITICIAN",
+   "type": "B77W",
+   "note": "JASDF 701 Hikotai — PM VIP backup"
+  },
+  "7cf864": {
+   "reg": "A39-001",
+   "name": "Australian PM — Boeing 737 BBJ",
+   "category": "POLITICIAN",
+   "type": "B737",
+   "note": "RAAF 34 Squadron — PM VIP"
+  },
+  "c2b355": {
+   "reg": "15001",
+   "name": "Canadian PM — CC-150 Polaris",
+   "category": "POLITICIAN",
+   "type": "A310",
+   "note": "RCAF 437 Sqn"
+  },
+  "c2b35f": {
+   "reg": "15002",
+   "name": "Canadian PM — CC-150 Polaris",
+   "category": "POLITICIAN",
+   "type": "A310",
+   "note": "RCAF 437 Sqn"
+  },
+  "c2b3b9": {
+   "reg": "15003",
+   "name": "Canadian PM — CC-150 Polaris",
+   "category": "POLITICIAN",
+   "type": "A310",
+   "note": "RCAF 437 Sqn"
+  },
+  "c2b3c3": {
+   "reg": "15004",
+   "name": "Canadian PM — CC-150 Polaris",
+   "category": "POLITICIAN",
+   "type": "A310",
+   "note": "RCAF 437 Sqn"
+  },
+  "c2b37d": {
+   "reg": "15005",
+   "name": "Canadian PM — CC-150 Polaris",
+   "category": "POLITICIAN",
+   "type": "A310",
+   "note": "RCAF 437 Sqn"
+  },
+  "71be43": {
+   "reg": "HL7643",
+   "name": "S. Korean President 'Code One' — 747-8I",
+   "category": "POLITICIAN",
+   "type": "B748",
+   "note": "Korean Air leased to ROK gov"
+  },
+  "8a0002": {
+   "reg": "A-001",
+   "name": "Indonesian President — BBJ2",
+   "category": "POLITICIAN",
+   "type": "B737",
+   "note": "TNI-AU VIP"
+  },
+  "00aec9": {
+   "reg": "ZS-RSA",
+   "name": "S. African President 'Inkwazi' — 737",
+   "category": "POLITICIAN",
+   "type": "B737",
+   "note": "SAAF VIP"
+  },
+  "48d960": {
+   "reg": "0001",
+   "name": "Polish President — 737",
+   "category": "POLITICIAN",
+   "type": "B737",
+   "note": "Polish Air Force VIP"
+  },
+  "48d961": {
+   "reg": "0002",
+   "name": "Polish President backup — 737",
+   "category": "POLITICIAN",
+   "type": "B737",
+   "note": "Polish Air Force VIP"
+  },
+  "c87f00": {
+   "reg": "NZ7571",
+   "name": "New Zealand PM — 757-200",
+   "category": "POLITICIAN",
+   "type": "B752",
+   "note": "RNZAF 40 Sqn"
+  },
+  "c87f01": {
+   "reg": "NZ7572",
+   "name": "New Zealand PM — 757-200",
+   "category": "POLITICIAN",
+   "type": "B752",
+   "note": "RNZAF 40 Sqn"
+  },
+  "50815f": {
+   "reg": "UR-ABA",
+   "name": "Zelensky / Ukrainian gov — A319 CJ",
+   "category": "POLITICIAN",
+   "type": "A319",
+   "note": "Ukraine Air Enterprise — PR aircraft"
+  },
+  "157715": {
+   "reg": "RA-96021",
+   "name": "Russian Special Flight — Il-96-300",
+   "category": "POLITICIAN",
+   "type": "IL96",
+   "note": "Russia State Transport"
+  },
+  "14fc05": {
+   "reg": "RA-64517",
+   "name": "Russian Special Flight — Tu-214",
+   "category": "POLITICIAN",
+   "type": "T204",
+   "note": "Russia State Transport"
+  },
+  "0a400a": {
+   "reg": "7T-VPM",
+   "name": "Algerian President — A340",
+   "category": "POLITICIAN",
+   "type": "A345",
+   "note": "Government of Algeria"
+  },
+  "020130": {
+   "reg": "CN-MBH",
+   "name": "Moroccan King — 747-8I",
+   "category": "POLITICIAN",
+   "type": "B748",
+   "note": "Royal Moroccan Air Force"
+  },
+  "706049": {
+   "reg": "9K-GBA",
+   "name": "Kuwaiti Emir — 747-8I",
+   "category": "POLITICIAN",
+   "type": "B748",
+   "note": "Government of Kuwait"
+  },
+  "894014": {
+   "reg": "A9C-HMK",
+   "name": "Bahraini King — 747SP",
+   "category": "POLITICIAN",
+   "type": "B74S",
+   "note": "Bahrain Royal Flight"
+  },
+  "70c0b7": {
+   "reg": "A4O-HMS",
+   "name": "Omani Sultan — 747SP",
+   "category": "POLITICIAN",
+   "type": "B74S",
+   "note": "Oman Royal Flight"
+  },
+  "8821ab": {
+   "reg": "HS-HMK",
+   "name": "Thai King — 737",
+   "category": "POLITICIAN",
+   "type": "B737",
+   "note": "Royal Thai Air Force"
+  },
+  "e14c31": {
+   "reg": "T-01",
+   "name": "Argentine President 'Tango 01' — 757",
+   "category": "POLITICIAN",
+   "type": "B752",
+   "note": "Fuerza Aérea Argentina"
+  },
+  "a0046f": {
+   "reg": "N10XG",
+   "name": "Google / Alphabet — G550",
+   "category": "CORPORATE",
+   "type": "G550",
+   "note": "Alphabet exec"
+  },
+  "a87a8f": {
+   "reg": "N6453",
+   "name": "Nike Corporation — G650",
+   "category": "CORPORATE",
+   "type": "G650",
+   "note": "Nike exec"
+  },
+  "ad5b90": {
+   "reg": "N96UA",
+   "name": "Under Armour — G550",
+   "category": "CORPORATE",
+   "type": "G550",
+   "note": "Plank fleet"
+  },
+  "ad35ee": {
+   "reg": "N950PB",
+   "name": "Playboy — Global Express XRS",
+   "category": "CORPORATE",
+   "type": "GLEX",
+   "note": "Playboy Enterprises"
+  },
+  "ac6343": {
+   "reg": "N898CE",
+   "name": "Caesars Palace — G550",
+   "category": "CORPORATE",
+   "type": "G550",
+   "note": "Casino"
+  }
+ },
+ "callsign_patterns": [
+  {
+   "pattern": "^AF1$",
+   "category": "POTUS",
+   "note": "Air Force One — POTUS aboard"
+  },
+  {
+   "pattern": "^AF2$",
+   "category": "POTUS",
+   "note": "Air Force Two — VP aboard"
+  },
+  {
+   "pattern": "^EXEC1F",
+   "category": "POTUS",
+   "note": "POTUS exec flight"
+  },
+  {
+   "pattern": "^SAM\\d+",
+   "category": "VIP",
+   "note": "Special Air Mission (VIP/cabinet/congressional)"
+  },
+  {
+   "pattern": "^EXEC\\d",
+   "category": "VIP",
+   "note": "Executive flight"
+  },
+  {
+   "pattern": "^IRON\\d",
+   "category": "DOOMSDAY",
+   "note": "E-6B TACAMO mission callsign"
+  },
+  {
+   "pattern": "^GORDO",
+   "category": "DOOMSDAY",
+   "note": "E-4B Nightwatch mission callsign"
+  },
+  {
+   "pattern": "^DOOM\\d",
+   "category": "DOOMSDAY",
+   "note": "NAOC mission"
+  },
+  {
+   "pattern": "^WATCH",
+   "category": "DOOMSDAY",
+   "note": "Nightwatch"
+  },
+  {
+   "pattern": "^DARK\\d",
+   "category": "RECON",
+   "note": "RC-135 recon mission"
+  },
+  {
+   "pattern": "^COBRA\\d",
+   "category": "RECON",
+   "note": "RC-135 Cobra Ball"
+  },
+  {
+   "pattern": "^JAKE\\d",
+   "category": "RECON",
+   "note": "E-8 JSTARS ground surveillance"
+  },
+  {
+   "pattern": "^SNTRY",
+   "category": "AWACS",
+   "note": "E-3 Sentry AWACS patrol"
+  },
+  {
+   "pattern": "^DRAGN",
+   "category": "SIGINT",
+   "note": "U-2 Dragon Lady"
+  },
+  {
+   "pattern": "^GHOST",
+   "category": "RECON",
+   "note": "Classified reconnaissance"
+  },
+  {
+   "pattern": "^SKULL\\d",
+   "category": "NUCLEAR",
+   "note": "B-2 Spirit mission"
+  },
+  {
+   "pattern": "^DEATH\\d",
+   "category": "NUCLEAR",
+   "note": "B-52 alert posture"
+  },
+  {
+   "pattern": "^BONE\\d",
+   "category": "NUCLEAR",
+   "note": "B-1B Lancer"
+  },
+  {
+   "pattern": "^REACH\\d",
+   "category": "TANKER",
+   "note": "AMC strategic airlift"
+  },
+  {
+   "pattern": "^EVAC\\d",
+   "category": "VIP",
+   "note": "Emergency evacuation"
+  },
+  {
+   "pattern": "^NIGHT",
+   "category": "DOOMSDAY",
+   "note": "Nightwatch ops"
+  }
+ ],
+ "types": {
+  "VC25": {
+   "category": "POTUS",
+   "note": "Air Force One type"
+  },
+  "VC25B": {
+   "category": "POTUS",
+   "note": "Next-gen Air Force One"
+  },
+  "E4B": {
+   "category": "DOOMSDAY",
+   "note": "Nightwatch"
+  },
+  "E6B": {
+   "category": "DOOMSDAY",
+   "note": "TACAMO"
+  },
+  "E3TF": {
+   "category": "AWACS",
+   "note": "E-3 Sentry"
+  },
+  "E3CF": {
+   "category": "AWACS",
+   "note": "E-3 Sentry"
+  },
+  "E8C": {
+   "category": "RECON",
+   "note": "JSTARS"
+  },
+  "RC135": {
+   "category": "RECON",
+   "note": "Rivet Joint"
+  },
+  "R135": {
+   "category": "RECON",
+   "note": "Rivet Joint variant"
+  },
+  "RC35": {
+   "category": "RECON",
+   "note": "Rivet Joint variant"
+  },
+  "U2": {
+   "category": "RECON",
+   "note": "Dragon Lady"
+  },
+  "U2S": {
+   "category": "RECON",
+   "note": "Dragon Lady"
+  },
+  "RQ4": {
+   "category": "RECON",
+   "note": "Global Hawk UAV"
+  },
+  "RQ4B": {
+   "category": "RECON",
+   "note": "Global Hawk UAV"
+  },
+  "MQ9": {
+   "category": "RECON",
+   "note": "Reaper UAV"
+  },
+  "MQ1": {
+   "category": "RECON",
+   "note": "Predator UAV"
+  },
+  "B2": {
+   "category": "NUCLEAR",
+   "note": "Spirit stealth bomber"
+  },
+  "B52": {
+   "category": "NUCLEAR",
+   "note": "Stratofortress"
+  },
+  "B52H": {
+   "category": "NUCLEAR",
+   "note": "Stratofortress"
+  },
+  "B1B": {
+   "category": "NUCLEAR",
+   "note": "Lancer"
+  },
+  "B1": {
+   "category": "NUCLEAR",
+   "note": "Lancer"
+  },
+  "EC30": {
+   "category": "SIGINT",
+   "note": "Compass Call EW"
+  },
+  "EC130": {
+   "category": "SIGINT",
+   "note": "Compass Call EW"
+  },
+  "EP3": {
+   "category": "SIGINT",
+   "note": "Aries II SIGINT"
+  },
+  "C32": {
+   "category": "VIP",
+   "note": "Air Force Two / VIP transport"
+  },
+  "C32A": {
+   "category": "VIP",
+   "note": "Air Force Two / VIP transport"
+  },
+  "C40": {
+   "category": "VIP",
+   "note": "Clipper (Navy exec)"
+  },
+  "C37": {
+   "category": "VIP",
+   "note": "Gulfstream V (USAF exec)"
+  },
+  "C20": {
+   "category": "VIP",
+   "note": "Gulfstream III (USAF exec)"
+  },
+  "P8": {
+   "category": "RECON",
+   "note": "Poseidon maritime patrol"
+  },
+  "P8A": {
+   "category": "RECON",
+   "note": "Poseidon maritime patrol"
+  }
+ },
+ "categories": {
+  "POTUS": {
+   "color": "#ffd700",
+   "icon": "star",
+   "priority": 1,
+   "alert": true,
+   "show_trail": true
+  },
+  "DOOMSDAY": {
+   "color": "#ff0000",
+   "icon": "skull",
+   "priority": 2,
+   "alert": true,
+   "show_trail": true
+  },
+  "NUCLEAR": {
+   "color": "#ff4400",
+   "icon": "radiation",
+   "priority": 3,
+   "alert": true,
+   "show_trail": true
+  },
+  "AWACS": {
+   "color": "#00bfff",
+   "icon": "radar",
+   "priority": 4,
+   "alert": true,
+   "show_trail": true
+  },
+  "RECON": {
+   "color": "#ff8800",
+   "icon": "eye",
+   "priority": 5,
+   "alert": true,
+   "show_trail": true
+  },
+  "SIGINT": {
+   "color": "#ff00ff",
+   "icon": "antenna",
+   "priority": 6,
+   "alert": true,
+   "show_trail": true
+  },
+  "VIP": {
+   "color": "#c0c0c0",
+   "icon": "shield",
+   "priority": 7,
+   "alert": false,
+   "show_trail": false
+  },
+  "TANKER": {
+   "color": "#44ff44",
+   "icon": "fuel",
+   "priority": 8,
+   "alert": false,
+   "show_trail": false
+  },
+  "ALLIED_VIP": {
+   "color": "#4488ff",
+   "icon": "flag",
+   "priority": 9,
+   "alert": false,
+   "show_trail": false
+  },
+  "BILLIONAIRE": {
+   "color": "#d4af37",
+   "icon": "diamond",
+   "priority": 10,
+   "alert": false,
+   "show_trail": true
+  },
+  "POLITICIAN": {
+   "color": "#7f5af0",
+   "icon": "podium",
+   "priority": 11,
+   "alert": false,
+   "show_trail": true
+  },
+  "CELEBRITY": {
+   "color": "#ff66cc",
+   "icon": "star-outline",
+   "priority": 12,
+   "alert": false,
+   "show_trail": true
+  },
+  "CORPORATE": {
+   "color": "#9fa6b2",
+   "icon": "briefcase",
+   "priority": 13,
+   "alert": false,
+   "show_trail": false
+  }
+ }
+}

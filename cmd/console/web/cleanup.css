@@ -1,0 +1,14 @@
+/* Clean-up switch, chips and detail (cleanup.js). Theme tokens only. */
+.cl-sw { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-top: 6px; min-width: 0; }
+.cl-seg button.on { color: var(--fg); background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.cl-help { position: relative; }
+.cl-help summary { list-style: none; cursor: pointer; width: 20px; height: 20px; line-height: 18px; text-align: center; border-radius: 50%;
+  border: 1px solid var(--line-2); color: var(--muted); font: 600 11px var(--mono); }
+.cl-help summary::-webkit-details-marker { display: none; }
+.cl-help[open] { flex-basis: 100%; }
+.cl-help[open] summary { color: var(--fg); border-color: var(--accent); }
+.cl-help p { margin: 6px 0 0; max-width: 60ch; overflow-wrap: anywhere; }
+.cl-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 3px; min-width: 0; }
+.cl-buried { cursor: help; color: color-mix(in srgb, var(--c) 75%, var(--fg)); background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); }
+.cl-play { display: inline-flex; align-items: center; gap: 2px; }
+.cl-slot table { max-width: 100%; display: block; overflow-x: auto; }

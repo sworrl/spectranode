@@ -1,0 +1,85 @@
+# Scanner + frequency database + live spectrum on the node (compose override).
+#   docker compose -f docker-compose.yml -f docker-compose.scanner.yml up -d --build scanner
+#
+# The scanner shares dongles with the pass recorder (iss-sstv) and always
+# yields to it: it polls the recorder and leaves its dongle alone from 2 min
+# before each pass to 1 min after, during recordings and surveys, and
+# whenever the recorder can't be reached. Scanning starts only when asked
+# (console, POST /api/scanner/control {"action":"start"}, or SCANNER_AUTOSTART=true).
+#
+# With the scanner, every dongle has a task (console → Radios, or
+# PUT /api/sdr/assign/{device}). ADS-B (1090) and UAT (978) decoding run as
+# scanner tasks, so a dongle can fall back to them between passes and one
+# dongle can alternate between the two; ultrafeeder becomes network-only
+# and pulls Beast (30105+n) and raw UAT (30978+n) from the scanner.
+services:
+  ultrafeeder:
+    environment:
+      READSB_DEVICE_TYPE: ""
+      ULTRAFEEDER_CONFIG: >-
+        adsb,scanner,30105,beast_in;
+        adsb,scanner,30106,beast_in;
+        adsb,scanner,30107,beast_in;
+        adsb,scanner,30978,uat_in;
+        adsb,scanner,30979,uat_in;
+        adsb,scanner,30980,uat_in;
+        ${ULTRAFEEDER_GPSD-gpsd,host.docker.internal,2947;}
+        ${FEED_ADSBX}
+        ${FEED_ADSBLOL}
+        ${FEED_ADSBFI}
+        ${FEED_AIRPLANESLIVE}
+
+  iss-sstv:
+    environment:
+      SDR_ROLE_URL: http://scanner:8080/api/sdr/role/passes
+
+  scanner:
+    cpu_shares: 4096 # radios first when the box is busy
+    build: { context: ../.., dockerfile: docker/scanner/Dockerfile, target: scanner }
+    restart: unless-stopped
+    device_cgroup_rules: ["c 189:* rwm"]
+    volumes:
+      - /dev/bus/usb:/dev/bus/usb
+      - scanner-data:/data
+      # USB recovery (re-authorize, rebind) writes sysfs, which is read-only
+      # in a container: the USB bus and the device tree its links point
+      # into, not /sys/kernel, /sys/fs or /sys/module.
+      - /sys/bus/usb:/hostsys/bus/usb
+      - /sys/devices:/hostsys/devices
+    ports: ["8083:8080"]
+    environment:
+      TZ: ${TZ:-UTC}
+      MQTT_URL: tcp://${HUB_HOST}:1883
+      STATION_LAT: ${STATION_LAT:-}
+      STATION_LON: ${STATION_LON:-}
+      SCANNER_GPS_TOPIC: ${SCANNER_GPS_TOPIC-spectranode/node/${NODE_NAME:-roof}/gps}
+      RECORDER_URL: ${RECORDER_URL:-http://iss-sstv:8080}
+      RECORDER_SDR: ${ISS_SDR_SERIAL:-0}
+      ADSB_SDR: ${ADSB_SDR_SERIAL:-}
+      SCANNER_SDRS: ${SCANNER_SDRS:-}
+      SCANNER_BLACKOUTS: ${SCANNER_BLACKOUTS:-}
+      SCANNER_AUTOSTART: ${SCANNER_AUTOSTART:-false}
+      SCANNER_RADIUS_KM: ${SCANNER_RADIUS_KM:-100}
+      SCANNER_CATEGORIES: ${SCANNER_CATEGORIES:-}
+      SCANNER_SQUELCH_DB: ${SCANNER_SQUELCH_DB:-10}
+      SCANNER_GAIN: ${SCANNER_GAIN:-auto}
+      SCANNER_PPM: ${ISS_RTL_PPM:-0}
+      SCANNER_RECORD: ${SCANNER_RECORD:-true}
+      AUDIO_KEEP: ${AUDIO_KEEP:-720h}            # clip audio; starred clips and named voices are kept (retention.go)
+      RETAIN_DRY_RUN: ${RETAIN_DRY_RUN:-false}   # true: only log and show what would be deleted
+      AUDIO_MAX_MB: ${AUDIO_MAX_MB:-4000}
+      SCANNER_TRANSCRIBE: ${SCANNER_TRANSCRIBE:-true}
+      WHISPER_URL: ${WHISPER_URL-http://${HUB_HOST}:8178}
+      CLEANUP_WHISPER_URL: ${CLEANUP_WHISPER_URL-http://${HUB_HOST}:8179}  # small.en for cleaned weak clips (cleanup.go)
+      TRIP_URL: ${TRIP_URL-http://${HUB_HOST}:8090}  # reach-filtered repeaters for the voice watch
+      REPEATERBOOK_TOKEN: ${REPEATERBOOK_TOKEN:-}
+      # The exact User-Agent registered with the token, with a contact email.
+      REPEATERBOOK_USER_AGENT: ${REPEATERBOOK_USER_AGENT:-}
+      REPEATERBOOK_STATES: ${REPEATERBOOK_STATES:-}
+      # spectranode-usbctl on the Proxmox host (cmd/usbctl, deploy/host):
+      # re-attach / reset / port-cycle a dongle the VM lost. Set in .env.
+      USBCTL_URL: ${USBCTL_URL:-}
+      USBCTL_TOKEN: ${USBCTL_TOKEN:-}
+
+volumes:
+  scanner-data:

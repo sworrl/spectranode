@@ -1,0 +1,28 @@
+/* Tone and signalling chips, and the sub-audible spectrum (tones.js). Theme tokens only. */
+.tchips { display: inline-flex; flex-wrap: wrap; gap: 4px; min-width: 0; max-width: 100%; vertical-align: middle; }
+.tchip { --c: var(--info); display: inline-flex; align-items: center; gap: 3px; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+  font: 600 10px/1.6 var(--mono); padding: 0 6px; border-radius: var(--radius-sm); white-space: nowrap; cursor: help;
+  color: color-mix(in srgb, var(--c) 75%, var(--fg)); background: color-mix(in srgb, var(--c) 12%, transparent); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
+.tchip small { font: inherit; font-weight: 500; opacity: .8; }
+.tchip.tone { --c: var(--accent); }
+.tchip.tone.ok { --c: var(--ok); }
+.tchip.tone.warn { --c: var(--warn); }
+.tchip.sig { --c: var(--accent-2); }
+.tchip.tone.weak { --c: var(--muted); border-style: dashed; }
+.tchip.none { --c: var(--muted); font-weight: 500; }
+.hit-kerchunk .tchips { margin-left: 4px; }
+.hit-kerchunk { overflow-wrap: anywhere; }
+.ss-wrap { max-width: 100%; overflow: hidden; }
+.ss-svg { display: block; width: 100%; height: auto; max-height: 240px; background: var(--panel-2); border: 1px solid var(--hairline); border-radius: var(--radius); }
+.ss-line { fill: none; stroke: var(--fg); stroke-width: 1.2; opacity: .85; }
+.ss-grid { stroke: var(--grid, var(--line)); stroke-width: 1; opacity: .5; }
+.ss-floor { stroke: var(--muted); stroke-dasharray: 4 4; stroke-width: 1; }
+.ss-ax { fill: var(--muted); font: 10px var(--mono); }
+.ss-lbl { font: 600 11px var(--mono); stroke: none; }
+line.ss-tone { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 6 3; }
+text.ss-tone { fill: var(--accent); }
+line.ss-listed { stroke: var(--warn); stroke-width: 1.2; stroke-dasharray: 2 3; }
+text.ss-listed { fill: var(--warn); }
+.d-kv .ok { color: var(--ok); } .d-kv .warn { color: var(--warn); }
+@media (forced-colors: active) { .tchip { border-color: CanvasText; } }
+.tone-slot { min-width: 0; max-width: 100%; }

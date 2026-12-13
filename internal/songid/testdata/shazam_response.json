@@ -1,0 +1,38 @@
+{
+ "matches": [
+  {
+   "id": "566579524",
+   "offset": 104.596148437,
+   "timeskew": -0.0011619925,
+   "frequencyskew": 0.0
+  }
+ ],
+ "timestamp": 1792887293299,
+ "timezone": "America/New_York",
+ "track": {
+  "layout": "5",
+  "type": "MUSIC",
+  "key": "566579524",
+  "title": "Música Alegre de Fondo",
+  "subtitle": "Musica para Videos y Presentaciones",
+  "sections": [
+   {
+    "type": "SONG",
+    "metapages": [],
+    "tabname": "Song",
+    "metadata": [
+     {
+      "title": "Title",
+      "text": "Música Alegre de Fondo"
+     }
+    ]
+   },
+   {
+    "type": "RELATED",
+    "url": "https://cdn.shazam.com/shazam/v3/en/US/android/-/tracks/track-similarities-id-566579524?startFrom=0&pageSize=20&connected=",
+    "tabname": "Related"
+   }
+  ],
+  "url": "https://www.shazam.com/track/566579524/m%C3%BAsica-alegre-de-fondo"
+ }
+}

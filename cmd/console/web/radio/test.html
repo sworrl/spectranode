@@ -1,0 +1,145 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later. Radio programmer bench page,
+     for trying the module before it is wired into the console. Copyright 2026 sworrl. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radio programmer bench</title>
+<style>
+  :root { --bg: #0f1419; --fg: #d8dee6; --dim: #8a96a3; --line: #26303a; --acc: #4ea1ff; --bad: #ed4245; --ok: #3ba55d; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--fg); font: 14px/1.4 system-ui, sans-serif; }
+  h1 { font-size: 18px; margin: 0 0 4px; } p.sub { color: var(--dim); margin: 0 0 16px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+  button, select, input { background: #1a222b; color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 7px 11px; font: inherit; }
+  button:hover:not(:disabled) { border-color: var(--acc); } button:disabled { opacity: .45; }
+  #status { padding: 8px 10px; border-radius: 6px; background: #151c23; border: 1px solid var(--line); margin-bottom: 12px; white-space: pre-wrap; }
+  #status.bad { border-color: var(--bad); } #status.ok { border-color: var(--ok); }
+  progress { width: 100%; height: 8px; margin-bottom: 12px; }
+  .wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { padding: 4px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+  th { position: sticky; top: 0; background: #151c23; color: var(--dim); font-weight: 600; }
+  td input { width: 100%; min-width: 70px; padding: 3px 6px; }
+  tr.err td { background: rgba(237, 66, 69, .12); }
+  #log { color: var(--dim); font: 12px ui-monospace, monospace; max-height: 160px; overflow: auto; margin-top: 12px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>Radio programmer bench</h1>
+<p class="sub">Plug the programming cable into this computer. Chrome, Edge or Opera on desktop, over https.</p>
+<div class="bar">
+  <button id="connect">Connect cable</button>
+  <button id="identify" disabled>Identify</button>
+  <button id="read" disabled>Read radio</button>
+  <button id="write" disabled>Write changes</button>
+  <span style="flex:1"></span>
+  <button id="save" disabled>Save .img</button>
+  <label><button id="openbtn">Open .img</button><input id="open" type="file" accept=".img" hidden></label>
+  <button id="csvout" disabled>Export CSV</button>
+  <label><button id="csvbtn" disabled>Import CSV</button><input id="csvin" type="file" accept=".csv" hidden></label>
+</div>
+<div id="status">Not connected.</div>
+<progress id="prog" value="0" max="1"></progress>
+<div class="wrap"><table id="mems"><thead></thead><tbody></tbody></table></div>
+<div id="log"></div>
+
+<script type="module">
+import { RadioProgrammer, serialSupport, toChirpCSV, fromChirpCSV, fitMemory } from './index.js';
+
+const $ = (id) => document.getElementById(id);
+const rp = new RadioProgrammer({ log: (m) => { $('log').textContent += m + '\n'; $('log').scrollTop = 1e9; } });
+let mems = null;
+const say = (msg, cls = '') => { $('status').textContent = msg; $('status').className = cls; };
+const prog = (p) => { $('prog').value = p.fraction || 0; if (p.msg) say(`${p.msg}${p.step ? ` (${p.step})` : ''}`); };
+const busy = async (fn) => {
+  document.querySelectorAll('button').forEach(b => b.disabled = true);
+  try { await fn(); }
+  catch (e) {
+    let msg = e.message;
+    if (e.detail?.memories?.length) msg += '\n' + e.detail.memories.map(p => `#${p.number}: ${(p.errors || []).map(x => x.message).join('; ')}`).join('\n');
+    say(msg, 'bad');
+  } finally { refresh(); }
+};
+function refresh() {
+  const c = !!rp.io;
+  $('connect').disabled = false; $('identify').disabled = !c; $('read').disabled = !c;
+  $('write').disabled = !c || !mems; $('save').disabled = !rp.image; $('openbtn').disabled = false;
+  $('csvout').disabled = !mems; $('csvbtn').disabled = !mems;
+}
+const s = serialSupport();
+if (!s.ok) { say(s.reason, 'bad'); }
+
+const COLS = [['number', '#', 'n'], ['name', 'Name'], ['rxFreqHz', 'RX MHz', 'mhz'], ['duplex', 'Duplex'], ['offsetHz', 'Offset MHz', 'mhz'],
+  ['toneMode', 'Tone'], ['rTone', 'rTone', 'f'], ['cTone', 'cTone', 'f'], ['dtcsCode', 'DTCS', 'i'], ['dtcsPolarity', 'Pol'], ['mode', 'Mode'], ['power', 'Power'], ['skip', 'Skip']];
+function render() {
+  $('mems').tHead.innerHTML = '<tr>' + COLS.map(c => `<th>${c[1]}</th>`).join('') + '<th>Empty</th></tr>';
+  const tb = $('mems').tBodies[0]; tb.innerHTML = '';
+  for (const m of mems) {
+    const tr = document.createElement('tr');
+    if (m.error) tr.className = 'err';
+    for (const [k, , t] of COLS) {
+      const td = document.createElement('td');
+      if (k === 'number') { td.textContent = m.number; tr.append(td); continue; }
+      const inp = document.createElement('input');
+      inp.value = m.empty ? '' : t === 'mhz' ? (m[k] / 1e6).toFixed(6) : m[k] ?? '';
+      inp.onchange = () => {
+        const v = inp.value.trim();
+        if (m.empty && v) m.empty = false;
+        m[k] = t === 'mhz' ? Math.round(parseFloat(v) * 1e6) : t === 'f' ? parseFloat(v) : t === 'i' ? parseInt(v, 10) : v;
+      };
+      td.append(inp); tr.append(td);
+    }
+    const td = document.createElement('td'); const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = m.empty;
+    cb.onchange = () => { m.empty = cb.checked; }; td.append(cb); tr.append(td);
+    tb.append(tr);
+  }
+}
+const show = (decoded) => { mems = structuredClone(decoded.memories); render(); };
+const download = (bytes, name, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type })); a.download = name; a.click(); };
+
+$('connect').onclick = () => busy(async () => { const p = await rp.connect(); say(`Connected: ${p.label}`); });
+$('identify').onclick = () => busy(async () => {
+  const id = await rp.identify({ onProgress: prog });
+  say(`${id.modelName}, firmware ${id.firmware || 'n/a'}, confidence ${id.confidence}${id.candidates.length > 1 ? `\nAlso possible: ${id.candidates.join(', ')}` : ''}`, 'ok');
+});
+$('read').onclick = () => busy(async () => {
+  const { decoded } = await rp.read(prog);
+  show(decoded);
+  say(`Read ${decoded.modelName}: ${decoded.memories.filter(m => !m.empty).length} memories in use.${decoded.errors.length ? ` ${decoded.errors.length} could not be decoded.` : ''}`, 'ok');
+});
+$('write').onclick = () => busy(async () => {
+  const r = await rp.write(mems, null, prog);
+  if (r.changed) download(rp.saveImage(r.backup.image), `backup-${Date.now()}.img`, 'application/octet-stream');
+  show(r.decoded);
+  say(r.changed ? 'Written and verified. The backup taken before writing was downloaded.' : 'No changes to write.', 'ok');
+});
+$('save').onclick = () => download(rp.saveImage(), `${rp.decoded?.modelLabel || 'radio'}.img`, 'application/octet-stream');
+$('openbtn').onclick = () => $('open').click();
+$('open').onchange = async (ev) => busy(async () => {
+  const f = ev.target.files[0]; if (!f) return;
+  const r = rp.loadImage(new Uint8Array(await f.arrayBuffer()));
+  show(r.decoded); say(`Opened ${r.decoded.modelName} from ${f.name}.`, 'ok');
+});
+$('csvout').onclick = () => download(toChirpCSV(mems), 'memories.csv', 'text/csv');
+$('csvbtn').onclick = () => $('csvin').click();
+$('csvin').onchange = async (ev) => busy(async () => {
+  const f = ev.target.files[0]; if (!f) return;
+  const { memories, errors } = fromChirpCSV(await f.text());
+  const feats = rp.features(); const skipped = [];
+  for (const m of memories) {
+    const { mem, errors: e } = fitMemory(m, feats);
+    if (e.length) { skipped.push(`#${m.number}: ${e[0].message}`); continue; }
+    const i = mems.findIndex(x => x.number === mem.number);
+    if (i < 0) { skipped.push(`#${m.number}: no such location`); continue; }
+    mem.extra = undefined;                         // CSV has no extras: keep the radio's
+    mems[i] = mem;
+  }
+  render();
+  say(`Imported ${memories.length - skipped.length} memories.${[...errors, ...skipped].length ? '\n' + [...errors, ...skipped].join('\n') : ''}`, skipped.length || errors.length ? '' : 'ok');
+});
+refresh();
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+#!/usr/bin/python3
+"""sn-link: IP between two Pis over the GPIO UART, with SLIP (RFC 1055).
+
+Wiring: TX (GPIO 14, pin 8) of one Pi to RX (GPIO 15, pin 10) of the other,
+both ways, plus GND. Never TX to TX. 3.3 V logic on both sides, so no level
+shifter.
+
+Settings come from [link] in spectranode.toml. spectranode-config turns
+Bluetooth off (dtoverlay=disable-bt) so the PL011 UART is on GPIO 14/15,
+and takes the serial console off the port.
+
+Runs slattach in the foreground, puts the address on sl0 and waits.
+systemd restarts it if slattach exits.
+"""
+
+import ipaddress
+import os
+import subprocess
+import sys
+import time
+
+sys.path.insert(0, "/opt/spectranode/pi/toolkit")
+from sntoolkit import config  # noqa: E402
+
+
+def sh(*cmd):
+    return subprocess.run(cmd, capture_output=True, text=True)
+
+
+def main():
+    cfg, _ = config.load()
+    ln = cfg["link"]
+    if not ln["enabled"]:
+        print("link.enabled is false; nothing to do")
+        time.sleep(3600)
+        return 0
+    iface = ipaddress.ip_interface(ln["address"])
+    sh("modprobe", "slip")
+    before = set(os.listdir("/sys/class/net"))
+    # -L local line (no modem control), -p slip, -s speed
+    p = subprocess.Popen(["slattach", "-L", "-p", "slip", "-s", str(ln["baud"]), ln["port"]])
+    dev = None
+    for _ in range(50):
+        new = [d for d in set(os.listdir("/sys/class/net")) - before if d.startswith("sl")]
+        if new:
+            dev = new[0]
+            break
+        if p.poll() is not None:
+            print(f"slattach exited with {p.returncode}")
+            return 1
+        time.sleep(0.1)
+    if not dev:
+        print("no sl interface appeared")
+        p.terminate()
+        return 1
+    sh("ip", "addr", "flush", "dev", dev)
+    sh("ip", "addr", "add", str(iface.ip), "peer", ln["peer"], "dev", dev)
+    sh("ip", "link", "set", dev, "mtu", "1006", "up")  # RFC 1055 suggests 1006
+    print(f"link up: {dev} {iface.ip} <-> {ln['peer']} on {ln['port']} at {ln['baud']} baud")
+    return p.wait()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

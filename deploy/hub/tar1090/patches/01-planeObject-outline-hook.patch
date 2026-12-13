@@ -1,0 +1,30 @@
+SpectraNode patch 01 for tar1090 3.14.1824 (commit 958e60e5), html/planeObject.js.
+
+Lets the overlay pick an outline color per aircraft (category outline,
+altitude outline, alert outline) through a global snOutline(plane) hook.
+The outline joins the icon cache key so two aircraft with the same fill
+and shape but different outlines don't share a cached image. Without the
+overlay loaded the hook is absent and upstream behavior is unchanged.
+
+--- a/planeObject.js
++++ b/planeObject.js
+@@ -858,7 +858,9 @@
+ PlaneObject.prototype.updateIcon = function() {
+ 
+     let fillColor = hslToRgb(this.getMarkerColor());
+-    let svgKey  = fillColor + '!' + this.shape.name + '!' + this.strokeWidth;
++    // SpectraNode: per-aircraft outline color (deploy/hub/tar1090/overlay/sn-early.js)
++    let outlineColor = (typeof snOutline === 'function') ? snOutline(this) : OutlineADSBColor;
++    let svgKey  = fillColor + '!' + outlineColor + '!' + this.shape.name + '!' + this.strokeWidth;
+     let labelText = null;
+ 
+     if ( g.enableLabels && (!multiSelect || (multiSelect && this.selected)) &&
+@@ -954,7 +956,7 @@
+         //console.log(this.icao + " new icon and style " + this.markerSvgKey + " -> " + svgKey);
+ 
+         if (iconCache[svgKey] == undefined) {
+-            let svgURI = svgShapeToURI(this.shape, fillColor, OutlineADSBColor, this.strokeWidth);
++            let svgURI = svgShapeToURI(this.shape, fillColor, outlineColor, this.strokeWidth);
+ 
+             addToIconCache.push([svgKey, null, svgURI]);
+ 

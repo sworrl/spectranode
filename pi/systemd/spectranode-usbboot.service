@@ -1,0 +1,14 @@
+[Unit]
+Description=SpectraNode controller: USB-boot Pi Zeros with no SD card (rpiboot)
+After=spectranode-config.service nfs-server.service
+Wants=nfs-server.service
+
+[Service]
+ExecStartPre=/usr/local/bin/sn-zero prepare
+# -l keep running, -o per-device boot files from <dir>/<usb port path>/
+ExecStart=/usr/bin/rpiboot -l -o -d /srv/spectranode/usbboot
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

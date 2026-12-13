@@ -1,0 +1,266 @@
+# Place names in the station's stored NOAA Weather Radio transcripts
+# (KWN35 162.475 and KXI73 162.450, 22-24 Oct 2026), labelled by hand.
+# Each line is "heard => true": a literal phrase as whisper wrote it and
+# what the broadcast said. The true name comes from the slot's place in
+# NWR's fixed round-up order (WV: Clarksburg, Elkins, Bluefield,
+# Charleston, Beckley, Wheeling, Parkersburg, Huntington, Lewisburg,
+# Petersburg, Martinsburg; MD: Hagerstown, Oakland, Cumberland; VA:
+# Winchester; PA: Altoona, Pittsburgh, Johnstown), the NWS zone header
+# (Garrett-Tucker-Preston including Kingwood, Parsons, Oakland and
+# Rowlesburg), the river report's gauges (NWPS) and the station ID text.
+# KXI73's round-up order differs (WV: Morgantown, Bluefield, Clarksburg,
+# Charleston, Beckley, Wheeling, Parkersburg, Huntington, Lewisburg,
+# Petersburg, Martinsburg; MD and DC: Hagerstown, Oakland, Cumberland,
+# Baltimore, Washington DC; VA: Winchester, Dulles, Staunton; PA:
+# Altoona, Pittsburgh, Johnstown, Latrobe).
+# Phrases carry their neighbours where the words alone are ambiguous.
+# Anything not listed is not scored. Longest phrase applies first.
+
+# round-up, West Virginia
+Clark's Berg => Clarksburg
+Clark's Bird => Clarksburg
+Clark'sburg => Clarksburg
+Clarks burg => Clarksburg
+Clark sburg => Clarksburg
+Clark's, Burd => Clarksburg
+Carxburg => Clarksburg
+Karksburg => Clarksburg
+Clark's third => Clarksburg
+West Virginia, Oxford Clear => West Virginia, Clarksburg Clear
+El kins => Elkins
+Elk and Sunny => Elkins Sunny
+Hawkins Clear 37, Bluefield => Elkins Clear 37, Bluefield
+wind's clear 50, blue field => Elkins clear 50, Bluefield
+Blue Field => Bluefield
+Blue field => Bluefield
+blue field => Bluefield
+move field => Bluefield
+Charles and Clear => Charleston Clear
+Beck ley => Beckley
+Willing Clear => Wheeling Clear
+Whelen Clear => Wheeling Clear
+Wielding Clear => Wheeling Clear
+Whitting clear => Wheeling clear
+Whe eling => Wheeling
+Parker's Berg => Parkersburg
+Parker's Bird => Parkersburg
+Parker's Burd => Parkersburg
+Parker's burg => Parkersburg
+Parker'sburg => Parkersburg
+Parkers Berg => Parkersburg
+Parkers Bird => Parkersburg
+Lewis Berg => Lewisburg
+Lewis Bird => Lewisburg
+Lewis burg => Lewisburg
+Lowesburg => Lewisburg
+Biddersburg => Petersburg
+Martins Berg => Martinsburg
+Martin's bird => Martinsburg
+Martin's third => Martinsburg
+Mart insburg => Martinsburg
+Martin's Bird => Martinsburg
+Martin's burg => Martinsburg
+Martin'sburg => Martinsburg
+Martins Bird => Martinsburg
+Martins burg => Martinsburg
+Dan Martensburg => and Martinsburg
+more than town clear => Morgantown clear
+# Maryland
+H agerstown => Hagerstown
+Othelyn => Oakland
+Otheland => Oakland
+Othew and => Oakland
+Othewen => Oakland
+Ophel and => Oakland
+Ophelon => Oakland
+Ocoon => Oakland
+Oco and => Oakland
+Othelin => Oakland
+Opal and Clear => Oakland Clear
+the one clear 41, Cumberland => Oakland clear 41, Cumberland
+Both on Clear 54 => Oakland Clear 54
+Oakland Clear 54. Berlin Clear => Oakland Clear 54. Cumberland Clear
+Othelin Clear 48, Berlin Clear => Oakland Clear 48, Cumberland Clear
+# Virginia
+in Virginia, Manchester Clear => in Virginia, Winchester Clear
+in Virginia, Rochester Clear => in Virginia, Winchester Clear
+Go is Clear => Dulles Clear
+though it's Clear => Dulles Clear
+though it's clear => Dulles clear
+# Pennsylvania
+Altena => Altoona
+Altona => Altoona
+Altonic => Altoona
+Altoonah => Altoona
+Altoonak => Altoona
+Altunic => Altoona
+Al-Cunney => Altoona
+Altoon Clear => Altoona Clear
+Altoon clear => Altoona clear
+Altoon of => Altoona
+Alton of => Altoona
+Alton Clear => Altoona Clear
+Alton Sunny => Altoona Sunny
+in Pennsylvania, Out in the => in Pennsylvania, Altoona
+in Pennsylvania out in the => in Pennsylvania Altoona
+in Pennsylvania, Out on the => in Pennsylvania, Altoona
+in Pennsylvania, out from the => in Pennsylvania, Altoona
+in Pennsylvania, out on the => in Pennsylvania, Altoona
+in Pennsylvania, Eltona => in Pennsylvania, Altoona
+Pitsburg => Pittsburgh
+John stown => Johnstown
+John's Town => Johnstown
+John's town => Johnstown
+John's down => Johnstown
+John's Count => Johnstown
+Late road is Clear => Latrobe Clear
+Rachel of Clear => Latrobe Clear
+# home town, zone header
+Morgan Town => Morgantown
+Morgant own => Morgantown
+Morg antown => Morgantown
+Fair mont => Fairmont
+Chingwood => Kingwood
+Tingwood => Kingwood
+Chulwood => Kingwood
+Chewwood => Kingwood
+tunewood => Kingwood
+Tinglour => Kingwood
+Ozo => Oakland
+Roseburg => Rowlesburg
+Endrelsburg => and Rowlesburg
+Enderalsburg => and Rowlesburg
+Enduralsburg => and Rowlesburg
+Enderellesburg => and Rowlesburg
+Endrel's Burg => and Rowlesburg
+garrets, chutters, and pests => Garrett, Tucker, and Preston
+counties, Mary, Tucker => counties, Garrett, Tucker
+The news, Gary, Tucker => The news, Garrett, Tucker
+# station ID
+Magangalia => Monongalia
+Mahdongalia => Monongalia
+Mahnon-Galia => Monongalia
+Monon-Galia => Monongalia
+Madam Galya => Monongalia
+Madon Galya => Monongalia
+Magnaan Galia => Monongalia
+Magon Galia => Monongalia
+the on Galia County => the Monongalia County
+the Galya County => the Monongalia County
+Chakra County High School => Tucker County High School
+# river report
+Manonga Hill => Monongahela
+Menonga Hill => Monongahela
+Manongahelar => Monongahela
+Alleg heny => Allegheny
+stage at Attending => stage at Kittanning
+stage at Catanning => stage at Kittanning
+stage at Katannin => stage at Kittanning
+Charler Roy => Charleroi
+charlaraoy => Charleroi
+Grace Landing => Grays Landing
+Grey's Landing => Grays Landing
+stage at that shield => stage at Dashields
+
+# second pass: every slot still unlabelled, by its place in the order
+Clark's bird => Clarksburg
+Clark'sford => Clarksburg
+Clarkburg => Clarksburg
+Koryxburg => Clarksburg
+Clark, Bird, => Clarksburg,
+Alkins => Elkins
+Elk and sunny => Elkins sunny
+again, it opens => again, at Elkins
+Charles and mostly => Charleston mostly
+More than town => Morgantown
+More than Town => Morgantown
+at more than town => at Morgantown
+move your Clear => Bluefield Clear
+You'll clear 41, Clarksburg => Bluefield clear 41, Clarksburg
+Wiving Clear => Wheeling Clear
+Woven clear => Wheeling clear
+Wieben Clear => Wheeling Clear
+Living Clear => Wheeling Clear
+Waving Clear => Wheeling Clear
+Withering Clear => Wheeling Clear
+moving Clear => Wheeling Clear
+Woodland Clear => Wheeling Clear
+Building Clear => Wheeling Clear
+feeling mostly sunny => Wheeling mostly sunny
+Oxford Clear 42 Huntington => Parkersburg Clear 42 Huntington
+Parkersford => Parkersburg
+Parkesburg => Parkersburg
+Parkes Bird => Parkersburg
+Hartersford => Parkersburg
+Lewisford => Lewisburg
+Lewis bird => Lewisburg
+Louisburg => Lewisburg
+Fiedersburg => Petersburg
+Speedersburg => Petersburg
+Siedesburg => Petersburg
+Beedersburg => Petersburg
+Speedersford => Petersburg
+feeders burn => Petersburg
+The speed is for clear => Petersburg clear
+Martin's Third => Martinsburg
+Martin Third => Martinsburg
+Martin bird => Martinsburg
+Martin, Bird => Martinsburg
+Martinburg => Martinsburg
+Martin's for clear => Martinsburg clear
+Martin'sford => Martinsburg
+Martin's burn => Martinsburg
+Both on Clear 45 => Oakland Clear 45
+Both Eun clear => Oakland clear
+Othewon => Oakland
+Opel and => Oakland
+Opa and => Oakland
+Opo and => Oakland
+Othewins => Oakland
+degrees. The one sunny => degrees. Oakland sunny
+Berlin Clear 40 in Virginia => Cumberland Clear 40 in Virginia
+Dole is Clear => Dulles Clear
+Dole is clear => Dulles clear
+Dohle is clear => Dulles clear
+Doh was Clear => Dulles Clear
+Though it's clear => Dulles clear
+though is clear => Dulles clear
+though it was clear => Dulles clear
+Goes Clear 45 => Dulles Clear 45
+Goa's Clear => Dulles Clear
+NOAA's Clear 44 => Dulles Clear 44
+Johnson Clear 40, in Pennsylvania => Staunton Clear 40, in Pennsylvania
+Staun ton => Staunton
+St aunton => Staunton
+in Pennsylvania, out in the sunny => in Pennsylvania, Altoona sunny
+In Pennsylvania. Out on the => In Pennsylvania. Altoona
+Outuna => Altoona
+Outrunna => Altoona
+in Pennsylvania, out to the => in Pennsylvania, Altoona
+out to an partly => Altoona partly
+Al-Tunik => Altoona
+Alton , Apartment => Altoona, partly
+Alton and Sunny => Altoona Sunny
+Alton Fog => Altoona Fog
+In Pennsylvania. How's Knek => In Pennsylvania. Altoona
+Out to nuclear => Altoona clear
+Altuna => Altoona
+Altoonapartley => Altoona partly
+Jonstown => Johnstown
+Late-robed => Latrobe
+late-robed => Latrobe
+Late Robes => Latrobe
+Late Robe => Latrobe
+Laterobe => Latrobe
+Later open => Latrobe
+Later over => Latrobe
+Later, Obe => Latrobe
+Later, over => Latrobe
+Late road => Latrobe
+mine on Galia => Monongalia
+
+# names: the words scored (every true name above, and those heard right)
+@names Clarksburg Elkins Bluefield Charleston Beckley Wheeling Parkersburg Huntington Lewisburg Petersburg Martinsburg Morgantown Fairmont
+@names Hagerstown Oakland Cumberland Baltimore Washington Winchester Dulles Staunton Altoona Pittsburgh Johnstown Latrobe
+@names Kingwood Parsons Rowlesburg Garrett Tucker Preston Monongalia Monongahela Allegheny Kittanning Charleroi Grays Landing
+@names Braddock Dashields Franklin Parker Sharpsburg Backbone

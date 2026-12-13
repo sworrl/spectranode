@@ -1,0 +1,19 @@
+/* Faces for the themes in theme-*.css (THEMES.md, "Type"). Every file is a
+   Latin subset from Fontsource under the SIL Open Font License 1.1; the
+   licence texts sit beside them in vendor/fonts. A face only downloads when
+   a theme that uses it is on, and sw.js keeps them all for offline use. */
+@font-face { font-family: 'W95FA'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(vendor/fonts/w95fa-latin-400.woff2) format('woff2'); }
+@font-face { font-family: 'VT323'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(vendor/fonts/vt323-latin-400.woff2) format('woff2'); }
+/* VT323 is drawn small; the UI copy is bumped so 11 px labels stay legible */
+@font-face { font-family: 'VT323 UI'; font-style: normal; font-weight: 400 700; font-display: swap; size-adjust: 128%; src: url(vendor/fonts/vt323-latin-400.woff2) format('woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url(vendor/fonts/plexmono-latin-400.woff2) format('woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 500 800; font-display: swap; src: url(vendor/fonts/plexmono-latin-600.woff2) format('woff2'); }
+@font-face { font-family: 'Share Tech Mono'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(vendor/fonts/sharetechmono-latin-400.woff2) format('woff2'); }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url(vendor/fonts/inter-v4-latin-var.woff2) format('woff2'); }
+@font-face { font-family: 'Orbitron'; font-style: normal; font-weight: 400 900; font-display: swap; src: url(vendor/fonts/orbitron-latin-var.woff2) format('woff2'); }
+@font-face { font-family: 'Space Grotesk'; font-style: normal; font-weight: 300 700; font-display: swap; src: url(vendor/fonts/spacegrotesk-latin-var.woff2) format('woff2'); }
+@font-face { font-family: 'Quicksand'; font-style: normal; font-weight: 300 700; font-display: swap; src: url(vendor/fonts/quicksand-latin-var.woff2) format('woff2'); }
+@font-face { font-family: 'Courier Prime'; font-style: normal; font-weight: 400; font-display: swap; src: url(vendor/fonts/courierprime-latin-400.woff2) format('woff2'); }
+@font-face { font-family: 'Courier Prime'; font-style: normal; font-weight: 600 800; font-display: swap; src: url(vendor/fonts/courierprime-latin-700.woff2) format('woff2'); }
+@font-face { font-family: 'Chakra Petch'; font-style: normal; font-weight: 400 500; font-display: swap; src: url(vendor/fonts/chakrapetch-latin-500.woff2) format('woff2'); }
+@font-face { font-family: 'Chakra Petch'; font-style: normal; font-weight: 600 800; font-display: swap; src: url(vendor/fonts/chakrapetch-latin-700.woff2) format('woff2'); }

@@ -1,0 +1,28 @@
+# GoATAK server (github.com/kdudkov/goatak). Mounted over /app/goatak_server.yml.
+admin_addr: ":8088"     # admin web UI + live map
+api_addr: ":8080"       # Marti API (ATAK/iTAK clients)
+cert_addr: ":8446"      # certificate enrollment (when ssl.enroll is on)
+tcp_addr: ":8999"       # plain CoT over TCP — SpectraNode's CoT bridge will push here
+udp_addr: ":8999"       # plain CoT over UDP
+tls_addr: ":8089"       # TLS CoT for ATAK clients
+log: false
+data_dir: data
+
+me:
+  lat: 0.0              # set to your station; only centres the web map
+  lon: 0.0
+  zoom: 8
+
+layers:
+  - name: OSM
+    url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+    max_zoom: 19
+    server_parts: ['a', 'b', 'c']
+
+ssl:
+  marti: false
+  enroll: false
+  ca: cert/files/ca.pem
+  cert: cert/files/server.pem
+  key: cert/files/server-chain.key
+  cert_ttl_days: 365

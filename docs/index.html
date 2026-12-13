@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SpectraNode Build Guide</title>
+<meta name="description" content="Parts list, wiring schematics and step-by-step setup for SpectraNode, a FOSS ADS-B, ISS SSTV and JS8 station for an RV.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="guide.css">
+<script src="guide.js" defer></script>
+</head>
+<body>
+
+<div class="wrap">
+<header class="top">
+  <div class="label">FOSS RF station · Go · MQTT · Docker</div>
+  <h1>SpectraNode</h1>
+  <p class="lede">A travelling radio station on two small computers. A Raspberry Pi on the roof decodes aircraft, ISS picture broadcasts and JS8 text messages. A container in the vehicle runs the web console, the map and the radio software. This guide covers the parts to buy, how to wire them, and how to bring it up.</p>
+  <div class="freqs">
+    <span><b>1090 MHz</b> ADS-B aircraft</span>
+    <span><b>437.550 MHz</b> ISS SSTV</span>
+    <span><b>7.078 · 14.078 · 28.078 MHz</b> JS8</span>
+    <span><b>GPS</b> moving-station aware</span>
+  </div>
+  <div class="status" role="note"><span class="dot"></span><span><b>Pre-release.</b> The software builds and its unit tests pass. It has not completed a field test on real hardware yet. Report what you find.</span></div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+  <div class="label">Contents</div>
+  <ol id="toc">
+    <li><a href="#overview">How it fits together</a></li>
+    <li><a href="#bom">Parts list</a></li>
+    <li><a href="#schematics">Wiring</a></li>
+    <li class="sub"><a href="#s-power">Roof pod power &amp; USB</a></li>
+    <li class="sub"><a href="#s-rf">Antennas &amp; filters</a></li>
+    <li class="sub"><a href="#s-tx">Transmit station</a></li>
+    <li><a href="#node">Set up the roof node</a></li>
+    <li><a href="#hub">Set up the hub</a></li>
+    <li><a href="#transmit">Transmitting</a></li>
+    <li><a href="#pointer">Antenna pointer</a></li>
+    <li><a href="#verify">Verify it works</a></li>
+    <li><a href="#trouble">Troubleshooting</a></li>
+    <li><a href="#reference">Reference</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ================= OVERVIEW ================= -->
+<section id="overview">
+  <div class="sechead"><div class="label">Overview</div><h2>How it fits together</h2></div>
+  <div class="prose">
+    <p>The <b>node</b> is a Pi in a weatherproof roof pod with three USB radio dongles and a GPS. It does all the decoding next to the antennas. Only small results cross the WiFi: aircraft frames, finished pictures, one channel of HF audio, and status messages.</p>
+    <p>The <b>hub</b> is a Linux container on a computer inside the vehicle. It runs the message broker, the web console, the aircraft map, JS8Call and the TAK server. When you add a transceiver, it plugs into the hub, not the roof.</p>
+    <p>Both travel together. The GPS keeps every service's position current, and the ADS-B feeders pause multilateration (MLAT) while you drive.</p>
+  </div>
+  <figure>
+    <div class="fig">
+<svg viewBox="0 0 960 470" role="img" aria-labelledby="s1t">
+  <title id="s1t">System block diagram: roof node services linked to hub services over WiFi</title>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fill-ink"/></marker>
+    <marker id="arU" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fill-usb"/></marker>
+  </defs>
+  <rect x="20" y="12" width="920" height="38" rx="4" class="zone"/>
+  <text x="36" y="36" class="t-b">INTERNET</text>
+  <text x="140" y="36" class="t-s">via the vehicle's router · ADS-B Exchange · adsb.lol · adsb.fi · airplanes.live · Flightradar24 · FlightAware · Celestrak TLEs</text>
+
+  <rect x="20" y="80" width="400" height="370" rx="6" class="zone"/>
+  <text x="36" y="104" class="t-h">ROOF POD · NODE</text><text x="200" y="104" class="t-s">Raspberry Pi 3B / 4</text>
+  <rect x="540" y="80" width="400" height="370" rx="6" class="zone"/>
+  <text x="556" y="104" class="t-h">IN THE VEHICLE · HUB</text><text x="745" y="104" class="t-s">Proxmox CT, Docker</text>
+
+  <!-- node rows -->
+  <g>
+    <rect x="40" y="124" width="150" height="44" rx="3" class="box"/><text x="52" y="143" class="t-b">1090 dongle</text><text x="52" y="159" class="t-s">ADSB1090</text>
+    <rect x="250" y="124" width="150" height="44" rx="3" class="box"/><text x="262" y="143" class="t-b">ultrafeeder</text><text x="262" y="159" class="t-s">readsb + MLAT</text>
+    <path d="M190 146H248" class="usb" marker-end="url(#arU)"/>
+
+    <rect x="40" y="194" width="150" height="44" rx="3" class="box"/><text x="52" y="213" class="t-b">ISS dongle</text><text x="52" y="229" class="t-s">ISSRX</text>
+    <rect x="250" y="194" width="150" height="44" rx="3" class="box"/><text x="262" y="213" class="t-b">iss-sstv</text><text x="262" y="229" class="t-s">SGP4 + SSTV decode</text>
+    <path d="M190 216H248" class="usb" marker-end="url(#arU)"/>
+
+    <rect x="40" y="264" width="150" height="44" rx="3" class="box"/><text x="52" y="283" class="t-b">HF dongle (V4)</text><text x="52" y="299" class="t-s">HFV4</text>
+    <rect x="250" y="264" width="150" height="44" rx="3" class="box"/><text x="262" y="283" class="t-b">hf-audio</text><text x="262" y="299" class="t-s">rtl_fm USB demod</text>
+    <path d="M190 286H248" class="usb" marker-end="url(#arU)"/>
+
+    <rect x="40" y="334" width="150" height="44" rx="3" class="box"/><text x="52" y="353" class="t-b">USB GPS</text><text x="52" y="369" class="t-s">u-blox 7</text>
+    <rect x="250" y="334" width="150" height="44" rx="3" class="box"/><text x="262" y="353" class="t-b">gpsd · node-agent</text><text x="262" y="369" class="t-s">position, Pi health</text>
+    <path d="M190 356H248" class="usb" marker-end="url(#arU)"/>
+    <text x="40" y="410" class="t-s">chrony takes time from the GPS when offline.</text>
+    <text x="40" y="426" class="t-s">JS8 needs the clock within about ±1 s.</text>
+  </g>
+
+  <!-- hub rows -->
+  <g>
+    <rect x="580" y="124" width="170" height="44" rx="3" class="box"/><text x="592" y="143" class="t-b">ultrafeeder</text><text x="592" y="159" class="t-s">tar1090 map :8078</text>
+    <rect x="770" y="124" width="150" height="44" rx="3" class="box"/><text x="782" y="143" class="t-b">fr24 · piaware</text><text x="782" y="159" class="t-s">optional</text>
+    <path d="M750 146H768" class="data" marker-end="url(#ar)"/>
+
+    <rect x="580" y="194" width="170" height="44" rx="3" class="box"/><text x="592" y="213" class="t-b">console</text><text x="592" y="229" class="t-s">web UI :80</text>
+    <rect x="770" y="194" width="150" height="44" rx="3" class="box"/><text x="782" y="213" class="t-b">goatak</text><text x="782" y="229" class="t-s">TAK server</text>
+
+    <rect x="580" y="264" width="170" height="44" rx="3" class="box"/><text x="592" y="283" class="t-b">js8call ⇄ js8-bridge</text><text x="592" y="299" class="t-s">browser GUI :6080</text>
+    <rect x="770" y="264" width="150" height="44" rx="3" class="box" stroke-dasharray="5 3"/><text x="782" y="283" class="t-b">transceiver</text><text x="782" y="299" class="t-s">USB, add later</text>
+    <path d="M750 286H768" class="usb" marker-start="url(#arU)" marker-end="url(#arU)"/>
+
+    <rect x="580" y="334" width="170" height="44" rx="3" class="box"/><text x="592" y="353" class="t-b">mosquitto</text><text x="592" y="369" class="t-s">MQTT :1883</text>
+    <text x="580" y="410" class="t-s">Every service publishes to mosquitto.</text>
+    <text x="580" y="426" class="t-s">The console reads it and serves the browser.</text>
+  </g>
+
+  <!-- links -->
+  <path d="M400 146H578" class="data" marker-end="url(#ar)"/><text x="490" y="138" text-anchor="middle" class="t-s">Beast :30005</text>
+  <path d="M400 216H578" class="data" marker-end="url(#ar)"/><text x="490" y="208" text-anchor="middle" class="t-s">SSTV images :8081</text>
+  <path d="M400 286H578" class="data" marker-end="url(#ar)"/><text x="490" y="278" text-anchor="middle" class="t-s">HF audio :7355</text>
+  <path d="M400 356H578" class="data" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="490" y="348" text-anchor="middle" class="t-s">MQTT :1883</text>
+  <text x="480" y="250" text-anchor="middle" class="t-b">WiFi</text>
+
+  <!-- uplinks -->
+  <path d="M325 124V52" class="data" marker-end="url(#ar)"/><text x="333" y="72" class="t-s">feeds + MLAT</text>
+  <path d="M845 124V52" class="data" marker-end="url(#ar)"/><text x="853" y="72" class="t-s">feeds</text>
+</svg>
+    </div>
+    <figcaption><b>Figure 1.</b> Solid teal lines are USB, dashed lines are network. MLAT runs on the Pi because it fails inside virtual machines and containers on a hypervisor. The hub's ultrafeeder only displays aircraft and relays them to Flightradar24 and FlightAware.</figcaption>
+  </figure>
+  <div class="cols">
+    <div class="card"><div class="label">ADS-B</div><h3>Aircraft</h3><p>readsb on a 1090 MHz dongle. Feeds four community aggregators with MLAT, plus Flightradar24 and FlightAware. Live map in tar1090 and the console.</p></div>
+    <div class="card"><div class="label">ISS</div><h3>SSTV pictures</h3><p>Predicts ISS passes from your GPS position, records 437.550 MHz FM during each pass, and decodes Robot 36 and PD-mode SSTV images on the Pi.</p></div>
+    <div class="card"><div class="label">JS8</div><h3>HF text messages</h3><p>JS8Call hears HF through an SDR, or through a transceiver once you add one. Traffic for @GHOSTNET and other groups shows in the console and on MQTT.</p></div>
+  </div>
+</section>
+
+<!-- ================= BOM ================= -->
+<section id="bom">
+  <div class="sechead"><div class="label">Bill of materials</div><h2>Parts list</h2></div>
+  <p>Pick what you want the station to do. Tick <b>Have</b> for parts you already own, and the total updates. Prices are rough US street prices; check before you buy. Your ticks are saved in this browser only.</p>
+  <div class="tiers" role="group" aria-label="Station features">
+    <label class="tier locked"><input type="checkbox" checked disabled> Base: ADS-B + hub</label>
+    <label class="tier"><input type="checkbox" id="t-iss" data-tier="iss" checked> ISS pictures</label>
+    <label class="tier"><input type="checkbox" id="t-hf" data-tier="hf" checked> JS8 receive</label>
+    <label class="tier"><input type="checkbox" id="t-tx" data-tier="tx"> JS8 transmit (licensed)</label>
+  </div>
+  <div class="bomsum" aria-live="polite">
+    <div><span class="label">Still to buy</span><span class="n" id="sum-buy">$0</span></div>
+    <div><span class="label">Items</span><span class="n" id="sum-items">0</span></div>
+    <div><span class="label">Full kit</span><span class="n" id="sum-all">$0</span></div>
+  </div>
+  <div class="tablewrap">
+  <table id="bomtable">
+    <thead><tr><th>Have</th><th>Qty</th><th>Part</th><th>What it's for</th><th class="num">Approx.</th></tr></thead>
+    <tbody>
+      <tr class="grp" data-tier="core"><td colspan="5">Roof node · computer and power</td></tr>
+      <tr data-tier="core" data-price="35" data-id="pi"><td class="have"><input type="checkbox" aria-label="Have Raspberry Pi"></td><td>1</td><td>Raspberry Pi 3B, or Pi 4 (2 GB+)</td><td>Runs every decoder.<span class="why">Buying new? Get the Pi 4: faster, and 5 GHz WiFi.</span></td><td class="num">$35</td></tr>
+      <tr data-tier="core" data-price="12" data-id="sd"><td class="have"><input type="checkbox" aria-label="Have microSD"></td><td>1</td><td>microSD, 32 GB, high-endurance</td><td>OS and logs.<span class="why">Ordinary cards wear out under constant writes.</span></td><td class="num">$12</td></tr>
+      <tr data-tier="core" data-price="12" data-id="buck"><td class="have"><input type="checkbox" aria-label="Have buck converter"></td><td>1</td><td>12 V → 5 V 5 A buck converter, sealed</td><td>Powers the Pi and USB hub from the vehicle's 12 V.</td><td class="num">$12</td></tr>
+      <tr data-tier="core" data-price="6" data-id="fuse"><td class="have"><input type="checkbox" aria-label="Have fuse holder"></td><td>1</td><td>Inline ATC fuse holder + 5 A fuse</td><td>Protects the 12 V feed. Fit it at the battery end.</td><td class="num">$6</td></tr>
+      <tr data-tier="core" data-price="22" data-id="hub"><td class="have"><input type="checkbox" aria-label="Have USB hub"></td><td>1</td><td>Powered USB 2.0 hub, 7-port, 5 V DC input</td><td>The Pi 3B can't power three dongles and a GPS.<span class="why">A 5 V input lets it share the buck converter.</span></td><td class="num">$22</td></tr>
+      <tr data-tier="core" data-price="6" data-id="pig"><td class="have"><input type="checkbox" aria-label="Have pigtail"></td><td>1</td><td>Micro-USB (Pi 3B) or USB-C (Pi 4) power pigtail, 18 AWG, ≤30 cm</td><td>Thin cables cause under-voltage throttling.</td><td class="num">$6</td></tr>
+      <tr data-tier="core" data-price="8" data-id="fan"><td class="have"><input type="checkbox" aria-label="Have fan"></td><td>1</td><td>Heatsink set + 30 mm 5 V fan</td><td>The Pi throttles at 80 °C. Roof pods get hot.</td><td class="num">$8</td></tr>
+      <tr data-tier="core" data-price="0" data-id="pod"><td class="have"><input type="checkbox" aria-label="Have enclosure"></td><td>1</td><td>Weatherproof enclosure or roof pod</td><td>Keep the coax entries on the underside.</td><td class="num">—</td></tr>
+
+      <tr class="grp" data-tier="core"><td colspan="5">Roof node · ADS-B and GPS</td></tr>
+      <tr data-tier="core" data-price="25" data-id="adsbdongle"><td class="have"><input type="checkbox" aria-label="Have ADS-B dongle"></td><td>1</td><td>RTL-SDR dongle (generic R820T2 is fine)</td><td>ADS-B receiver, serial <code>ADSB1090</code>.</td><td class="num">$25</td></tr>
+      <tr data-tier="core" data-price="45" data-id="adsbant"><td class="have"><input type="checkbox" aria-label="Have 1090 antenna"></td><td>1</td><td>1090 MHz outdoor antenna</td><td>Mount as high and clear as the roof allows.</td><td class="num">$45</td></tr>
+      <tr data-tier="core" data-price="30" data-id="saw"><td class="have"><input type="checkbox" aria-label="Have 1090 filter"></td><td>1</td><td>1090 MHz SAW band-pass filter</td><td>Inline between antenna and dongle.<span class="why">A high-gain antenna on an unfiltered dongle gets swamped by cell and FM signals.</span></td><td class="num">$30</td></tr>
+      <tr data-tier="core" data-price="15" data-id="gps"><td class="have"><input type="checkbox" aria-label="Have GPS"></td><td>1</td><td>USB GPS, u-blox 7 (VK-162 or VK-172)</td><td>Position for MLAT, ISS passes and the map. Time when offline.</td><td class="num">$15</td></tr>
+      <tr data-tier="core" data-price="25" data-id="coax"><td class="have"><input type="checkbox" aria-label="Have coax"></td><td>—</td><td>Short coax jumpers + SMA/N adapters</td><td>LMR-240 or RG-58. Keep every run as short as you can.</td><td class="num">$25</td></tr>
+
+      <tr class="grp" data-tier="core"><td colspan="5">Hub</td></tr>
+      <tr data-tier="core" data-price="150" data-id="host"><td class="have"><input type="checkbox" aria-label="Have hub computer"></td><td>1</td><td>x86 mini PC, 8 GB RAM, running Proxmox VE</td><td>Runs the hub container.<span class="why">Plain Debian with Docker works too.</span></td><td class="num">$150</td></tr>
+      <tr data-tier="core" data-price="60" data-id="router"><td class="have"><input type="checkbox" aria-label="Have router"></td><td>1</td><td>WiFi router for the vehicle</td><td>Puts node and hub on one network, with internet when available.</td><td class="num">$60</td></tr>
+
+      <tr class="grp" data-tier="iss"><td colspan="5">ISS pictures</td></tr>
+      <tr data-tier="iss" data-price="50" data-id="issv4"><td class="have"><input type="checkbox" aria-label="Have V4 dipole kit"></td><td>1</td><td>RTL-SDR Blog V4 with dipole antenna kit</td><td>ISS receiver, serial <code>ISSRX</code>. The kit's dipole becomes the V-dipole.<span class="why">Its TCXO stops the frequency drift generic dongles show as the pod heats up.</span></td><td class="num">$50</td></tr>
+      <tr data-tier="iss" data-price="20" data-id="fmstop"><td class="have"><input type="checkbox" aria-label="Have FM filter"></td><td>1</td><td>FM broadcast band-stop filter, 88–108 MHz</td><td>Strong FM stations desensitise cheap dongles on every band.</td><td class="num">$20</td></tr>
+
+      <tr class="grp" data-tier="hf"><td colspan="5">JS8 receive</td></tr>
+      <tr data-tier="hf" data-price="40" data-id="hfv4"><td class="have"><input type="checkbox" aria-label="Have HF V4"></td><td>1</td><td>RTL-SDR Blog V4</td><td>HF receiver, serial <code>HFV4</code>.<span class="why">Generic dongles can't tune below about 24 MHz.</span></td><td class="num">$40</td></tr>
+      <tr data-tier="hf" data-price="45" data-id="mla"><td class="have"><input type="checkbox" aria-label="Have MLA-30+"></td><td>1</td><td>MLA-30+ active loop, with USB power injector</td><td>Compact HF receive antenna for the roof.</td><td class="num">$45</td></tr>
+
+      <tr class="grp" data-tier="tx"><td colspan="5">JS8 transmit · choose one radio</td></tr>
+      <tr data-tier="tx" data-price="1100" data-id="ic7300" data-pick="rig"><td class="have"><input type="checkbox" aria-label="Have IC-7300"></td><td>1</td><td><label><input type="radio" name="rig" value="ic7300" checked> Icom IC-7300</label><span class="pill pick">pick</span></td><td>100 W HF + 6 m. One USB cable carries audio and CAT control.</td><td class="num">$1,100</td></tr>
+      <tr data-tier="tx" data-price="1300" data-id="ic705" data-pick="rig"><td class="have"><input type="checkbox" aria-label="Have IC-705"></td><td>1</td><td><label><input type="radio" name="rig" value="ic705"> Icom IC-705</label><span class="pill pick">pick</span></td><td>10 W HF to 70 cm, internal battery. Same single USB cable.</td><td class="num">$1,300</td></tr>
+      <tr data-tier="tx" data-price="40" data-id="dc" data-only="ic7300"><td class="have"><input type="checkbox" aria-label="Have DC feed"></td><td>1</td><td>30 A fused DC feed, 10 AWG, Powerpole</td><td>The IC-7300 draws about 21 A at 100 W. Run it straight from the house battery.</td><td class="num">$40</td></tr>
+      <tr data-tier="tx" data-price="45" data-id="whip"><td class="have"><input type="checkbox" aria-label="Have whip"></td><td>1</td><td>10 m mobile antenna + mount</td><td>For 28.078 MHz JS8, the band a Technician can use.</td><td class="num">$45</td></tr>
+      <tr data-tier="tx" data-price="35" data-id="rg8x"><td class="have"><input type="checkbox" aria-label="Have RG-8X"></td><td>1</td><td>50 Ω coax, RG-8X with PL-259s</td><td>Rig to antenna.</td><td class="num">$35</td></tr>
+      <tr data-tier="tx" data-price="20" data-id="choke"><td class="have"><input type="checkbox" aria-label="Have choke"></td><td>1</td><td>Common-mode choke, type 31 ferrite</td><td>Keeps RF off the coax shield and out of the USB audio.</td><td class="num">$20</td></tr>
+      <tr data-tier="tx" data-price="8" data-id="usbab"><td class="have"><input type="checkbox" aria-label="Have USB cable"></td><td>1</td><td>USB cable with ferrites (A–B for IC-7300, A–C for IC-705)</td><td>Rig to the hub computer.</td><td class="num">$8</td></tr>
+      <tr data-tier="tx" data-price="90" data-id="efhw" data-optional="1"><td class="have"><input type="checkbox" aria-label="Have EFHW"></td><td>1</td><td>End-fed half-wave, 10–40 m <span class="pill">optional</span></td><td>For when you're parked and hold General privileges.</td><td class="num">$90</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">Optional parts count toward the full kit but not toward "still to buy". The 30 A feed is only listed for the IC-7300; the IC-705 runs on its battery or a 13.8 V 3 A supply.</p>
+</section>
+
+<!-- ================= SCHEMATICS ================= -->
+<section id="schematics">
+  <div class="sechead"><div class="label">Schematics</div><h2>Wiring</h2></div>
+  <div class="legend" aria-hidden="true">
+    <span><i style="border-color:var(--pw)"></i>DC power</span>
+    <span><i style="border-color:var(--usb)"></i>USB</span>
+    <span><i style="border-color:var(--rf)"></i>RF coax</span>
+    <span><i style="border-color:var(--gnd);border-top-style:dotted"></i>ground</span>
+    <span><i style="border-color:var(--fg);border-top-style:dashed"></i>network</span>
+  </div>
+
+  <figure id="s-power">
+    <h3>Roof pod power and USB</h3>
+    <div class="fig">
+<svg viewBox="0 0 960 420" role="img" aria-labelledby="s2t">
+  <title id="s2t">12 V battery through a 5 A fuse to a 5 V buck converter, feeding the Pi and a powered USB hub that carries three dongles, the GPS and the loop injector</title>
+  <!-- battery -->
+  <rect x="20" y="160" width="130" height="72" rx="3" class="box"/>
+  <text x="32" y="184" class="t-b">House battery</text><text x="32" y="202" class="t-s">12 V (11–14.6 V)</text>
+  <line x1="60" y1="222" x2="60" y2="212" class="ink"/><line x1="54" y1="217" x2="66" y2="217" class="ink"/><line x1="110" y1="217" x2="122" y2="217" class="ink"/>
+  <text x="70" y="221" class="t-s">+</text><text x="128" y="221" class="t-s">−</text>
+  <!-- + to fuse -->
+  <path d="M150 180H196" class="pw"/>
+  <rect x="196" y="171" width="46" height="18" rx="9" class="box"/><path d="M204 180q7-8 14 0t14 0" class="pw" stroke-width="1.6"/>
+  <text x="196" y="164" class="t-s">5 A ATC</text>
+  <path d="M242 180H290" class="pw"/>
+  <!-- buck -->
+  <rect x="290" y="150" width="150" height="96" rx="3" class="box"/>
+  <text x="302" y="174" class="t-b">Buck converter</text><text x="302" y="192" class="t-s">12 V in → 5.1 V out</text><text x="302" y="208" class="t-s">5 A continuous</text>
+  <text x="296" y="238" class="t-s">IN+  IN−  OUT+  OUT−</text>
+  <!-- ground -->
+  <path d="M150 214H270V230H290" class="gnd" stroke-dasharray="2 3"/>
+  <path d="M270 230V300" class="gnd" stroke-dasharray="2 3"/>
+  <line x1="256" y1="300" x2="284" y2="300" class="ink"/><line x1="261" y1="306" x2="279" y2="306" class="ink"/><line x1="266" y1="312" x2="274" y2="312" class="ink"/>
+  <text x="200" y="332" class="t-s">common negative,</text><text x="200" y="346" class="t-s">bonded to chassis</text>
+  <!-- buck outputs -->
+  <path d="M440 176H470V96H520" class="pw"/>
+  <text x="446" y="88" class="t-s">5.1 V pigtail ≤30 cm</text>
+  <path d="M440 220H470V306H520" class="pw"/>
+  <text x="446" y="334" class="t-s">5 V DC jack</text>
+  <!-- fan -->
+  <rect x="300" y="30" width="140" height="44" rx="3" class="box"/>
+  <text x="312" y="49" class="t-b">30 mm fan</text><text x="312" y="65" class="t-s">5 V</text>
+  <path d="M440 52H520" class="pw" stroke-width="1.6"/>
+  <text x="446" y="44" class="t-s">GPIO pin 4 / pin 6</text>
+  <!-- pi -->
+  <rect x="520" y="34" width="170" height="104" rx="3" class="box"/>
+  <text x="532" y="58" class="t-h">Raspberry Pi</text><text x="532" y="78" class="t-s">3B or 4 · Pi OS Lite 64-bit</text>
+  <text x="532" y="96" class="t-s">WiFi to the vehicle router</text>
+  <text x="532" y="126" class="t-s">USB-A</text>
+  <!-- pi to hub -->
+  <path d="M605 138V268" class="usb"/>
+  <text x="612" y="210" class="t-s">upstream</text>
+  <!-- usb hub -->
+  <rect x="520" y="268" width="170" height="90" rx="3" class="box"/>
+  <text x="532" y="292" class="t-b">Powered USB hub</text><text x="532" y="310" class="t-s">7-port, USB 2.0</text><text x="532" y="326" class="t-s">5 V DC in</text>
+  <!-- devices -->
+  <g>
+    <rect x="760" y="20" width="180" height="50" rx="3" class="box"/><text x="772" y="41" class="t-b">RTL-SDR</text><text x="772" y="58" class="t-s">serial ADSB1090</text>
+    <rect x="760" y="96" width="180" height="50" rx="3" class="box"/><text x="772" y="117" class="t-b">RTL-SDR Blog V4</text><text x="772" y="134" class="t-s">serial ISSRX</text>
+    <rect x="760" y="172" width="180" height="50" rx="3" class="box"/><text x="772" y="193" class="t-b">RTL-SDR Blog V4</text><text x="772" y="210" class="t-s">serial HFV4</text>
+    <rect x="760" y="248" width="180" height="50" rx="3" class="box"/><text x="772" y="269" class="t-b">USB GPS</text><text x="772" y="286" class="t-s">/dev/ttyACM0</text>
+    <rect x="760" y="324" width="180" height="50" rx="3" class="box"/><text x="772" y="345" class="t-b">MLA-30+ injector</text><text x="772" y="362" class="t-s">USB for power only</text>
+    <path d="M690 290H725V45H760M725 121H760M725 197H760M725 273H760M725 290V349H760" class="usb"/>
+    <circle cx="725" cy="290" r="3" class="fill-usb"/>
+  </g>
+  <text x="20" y="400" class="t-s">Load: Pi 3B ≈1.2 A, Pi 4 ≈1.5 A, each dongle ≈0.3 A, GPS ≈0.05 A, loop ≈0.1 A. Under 3 A total; the 5 A converter leaves headroom.</text>
+</svg>
+    </div>
+    <figcaption><b>Figure 2.</b> Set the converter to 5.1–5.2 V under load. Feed the Pi and the hub separately from the converter so dongle current never passes through the Pi. Add a drip loop to every cable that enters the pod.</figcaption>
+  </figure>
+
+  <figure id="s-rf">
+    <h3>Antennas and filters</h3>
+    <div class="fig">
+<svg viewBox="0 0 960 360" role="img" aria-labelledby="s3t">
+  <title id="s3t">Three receive chains: 1090 antenna through a SAW filter, 70 cm V-dipole through an FM band-stop, MLA-30+ loop through its injector</title>
+  <!-- row 1: 1090 -->
+  <text x="20" y="28" class="t-h">ADS-B · 1090 MHz</text>
+  <line x1="60" y1="44" x2="60" y2="96" class="ink" stroke-width="2"/><path d="M48 44h24M51 52h18M54 60h12" class="ink"/>
+  <text x="80" y="58" class="t-s">high-gain</text><text x="80" y="72" class="t-s">vertical</text>
+  <path d="M60 96H250" class="rf"/><text x="120" y="88" class="t-s">LMR-240, short</text>
+  <rect x="250" y="76" width="170" height="42" rx="3" class="box"/><text x="262" y="94" class="t-b">1090 SAW filter</text><text x="262" y="110" class="t-s">band-pass</text>
+  <path d="M420 96H560" class="rf"/><text x="440" y="88" class="t-s">SMA</text>
+  <rect x="560" y="76" width="180" height="42" rx="3" class="box"/><text x="572" y="94" class="t-b">RTL-SDR</text><text x="572" y="110" class="t-s">ADSB1090 · gain auto</text>
+  <text x="760" y="92" class="t-s">If the filter is an LNA,</text><text x="760" y="106" class="t-s">it needs bias-tee power.</text>
+
+  <!-- row 2: 70 cm -->
+  <text x="20" y="152" class="t-h">ISS · 437.550 MHz</text>
+  <path d="M30 180L60 212L90 180" class="ink" stroke-width="2"/><circle cx="60" cy="212" r="3" class="fill-ink"/>
+  <text x="96" y="182" class="t-s">V-dipole, horizontal</text><text x="96" y="196" class="t-s">≈17 cm arms at 120°</text>
+  <path d="M60 212V224H250" class="rf"/>
+  <rect x="250" y="203" width="170" height="42" rx="3" class="box"/><text x="262" y="221" class="t-b">FM band-stop</text><text x="262" y="237" class="t-s">88–108 MHz</text>
+  <path d="M420 224H560" class="rf"/>
+  <rect x="560" y="203" width="180" height="42" rx="3" class="box"/><text x="572" y="221" class="t-b">RTL-SDR Blog V4</text><text x="572" y="237" class="t-s">ISSRX · gain 40</text>
+  <text x="760" y="219" class="t-s">A vertical has a null</text><text x="760" y="233" class="t-s">straight up. Use the V.</text>
+
+  <!-- row 3: HF -->
+  <text x="20" y="280" class="t-h">JS8 · HF</text>
+  <circle cx="60" cy="316" r="20" class="ink" stroke-width="2"/>
+  <text x="90" y="306" class="t-s">MLA-30+ loop</text><text x="90" y="320" class="t-s">≈1 m from metal</text>
+  <path d="M60 336V344H250" class="rf"/><text x="120" y="356" class="t-s">coax from the kit</text>
+  <rect x="250" y="323" width="170" height="34" rx="3" class="box"/><text x="262" y="345" class="t-b">USB injector</text>
+  <path d="M420 340H560" class="rf"/>
+  <rect x="560" y="323" width="180" height="34" rx="3" class="box"/><text x="572" y="345" class="t-b">V4 · HFV4</text>
+  <text x="760" y="336" class="t-s">V4 tunes HF directly;</text><text x="760" y="350" class="t-s">leave direct sampling off.</text>
+</svg>
+    </div>
+    <figcaption><b>Figure 3.</b> Put the filters at the dongle end, inside the pod. Separate the three antennas by at least a metre, and keep them all as far as possible from any transmit antenna.</figcaption>
+  </figure>
+
+  <figure id="s-tx">
+    <h3>Transmit station</h3>
+    <div class="fig">
+<svg viewBox="0 0 960 360" role="img" aria-labelledby="s4t">
+  <title id="s4t">Transceiver powered from the house battery through a 30 A fuse, connected by USB to the hub computer, and by coax through a choke to a 10 m whip</title>
+  <defs><marker id="arU2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fill-usb"/></marker></defs>
+  <rect x="20" y="40" width="130" height="72" rx="3" class="box"/>
+  <text x="32" y="64" class="t-b">House battery</text><text x="32" y="82" class="t-s">12–14.6 V</text>
+  <path d="M150 64H186" class="pw" stroke-width="3.4"/>
+  <rect x="186" y="54" width="50" height="20" rx="10" class="box"/><path d="M194 64q8-9 16 0t16 0" class="pw" stroke-width="1.6"/>
+  <text x="186" y="46" class="t-s">30 A</text>
+  <path d="M236 64H300" class="pw" stroke-width="3.4"/><text x="240" y="90" class="t-s">10 AWG</text><text x="240" y="104" class="t-s">Powerpole</text>
+  <path d="M150 96H180V100H300" class="gnd" stroke-dasharray="2 3"/>
+
+  <rect x="300" y="30" width="200" height="120" rx="3" class="box"/>
+  <text x="314" y="56" class="t-h">Transceiver</text><text x="314" y="76" class="t-s">IC-7300 or IC-705</text>
+  <text x="314" y="100" class="t-s">CAT + PTT + audio</text><text x="314" y="114" class="t-s">all over one USB cable</text>
+  <text x="314" y="140" class="t-s">ANT (SO-239 / BNC)</text>
+
+  <path d="M500 90H600" class="usb" marker-end="url(#arU2)"/><text x="512" y="82" class="t-s">USB, ferrites</text>
+
+  <rect x="600" y="30" width="340" height="140" rx="3" class="box"/>
+  <text x="614" y="56" class="t-h">Hub computer</text><text x="730" y="56" class="t-s">Proxmox host</text>
+  <rect x="620" y="70" width="300" height="86" rx="3" class="zone"/>
+  <text x="632" y="90" class="t-b">CT → js8call container</text>
+  <text x="632" y="110" class="t-s">rigctld :4532 on /dev/ttyUSB0 (7300)</text>
+  <text x="632" y="124" class="t-s">or /dev/ttyACM0 (705)</text>
+  <text x="632" y="142" class="t-s">ALSA card "CODEC" → Rig-RX / Rig-TX</text>
+
+  <!-- antenna path -->
+  <path d="M400 150V200" class="rf"/>
+  <rect x="340" y="200" width="120" height="38" rx="3" class="box"/><text x="352" y="218" class="t-b">Choke</text><text x="352" y="232" class="t-s">type 31 ferrite</text>
+  <path d="M400 238V300H620" class="rf"/><text x="460" y="292" class="t-s">RG-8X</text>
+  <line x1="620" y1="300" x2="620" y2="200" class="ink" stroke-width="2.4"/>
+  <path d="M600 304h40M606 312h28" class="ink"/>
+  <text x="634" y="214" class="t-b">10 m whip</text><text x="634" y="230" class="t-s">28.078 MHz</text><text x="634" y="246" class="t-s">vehicle body = ground plane</text>
+  <rect x="730" y="214" width="210" height="78" rx="4" class="warnbox"/>
+  <text x="744" y="236" class="t-b">Keep clear</text>
+  <text x="744" y="254" class="t-s">Roof SDR antennas have no</text>
+  <text x="744" y="268" class="t-s">protection from 100 W nearby.</text>
+  <text x="744" y="282" class="t-s">Start at 10–20 W.</text>
+</svg>
+    </div>
+    <figcaption><b>Figure 4.</b> The transceiver lives inside, next to the hub computer, never on the roof Pi. Bond the radio's ground to the chassis. The IC-705 can skip the 30 A feed and run on its battery.</figcaption>
+  </figure>
+</section>
+
+<!-- ================= NODE ================= -->
+<section id="node">
+  <div class="sechead"><div class="label">Build · part 1</div><h2>Set up the roof node</h2></div>
+  <p>Do this on the bench first with everything plugged in, then move it to the roof.</p>
+  <ol class="steps">
+    <li>
+      <h3>Flash the Pi</h3>
+      <p>Use Raspberry Pi Imager to write <b>Raspberry Pi OS Lite (64-bit)</b>. In its settings, set a hostname such as <code>roof</code>, enable SSH, and enter the vehicle's WiFi. Boot, then install Docker:</p>
+      <div class="where">on the Pi</div>
+      <div class="code"><pre>sudo apt update &amp;&amp; sudo apt full-upgrade -y
+curl -fsSL https://get.docker.com | sudo sh
+sudo usermod -aG docker $USER    <span class="c"># log out and back in</span>
+git clone https://github.com/sworrl/spectranode.git
+cd spectranode</pre></div>
+    </li>
+    <li>
+      <h3>Stop the TV-tuner driver claiming the dongles</h3>
+      <div class="code"><pre>echo 'blacklist dvb_usb_rtl28xxu' | sudo tee /etc/modprobe.d/rtlsdr-blacklist.conf
+sudo modprobe -r dvb_usb_rtl28xxu</pre></div>
+    </li>
+    <li>
+      <h3>GPS and time</h3>
+      <p>gpsd runs on the Pi itself so ultrafeeder and node-agent can share it. chrony takes time from the GPS when there's no internet.</p>
+      <div class="code"><pre>sudo apt install -y gpsd gpsd-clients chrony
+sudo sed -i 's|^DEVICES=.*|DEVICES="/dev/ttyACM0"|; s|^GPSD_OPTIONS=.*|GPSD_OPTIONS="-G -n"|' /etc/default/gpsd
+sudo systemctl enable --now gpsd
+echo 'refclock SHM 0 refid GPS offset 0.1 delay 0.2 prefer' | sudo tee /etc/chrony/conf.d/gps.conf
+echo 'allow 192.168.0.0/16' | sudo tee -a /etc/chrony/conf.d/gps.conf
+sudo systemctl restart chrony</pre></div>
+      <p class="note">Change <code>192.168.0.0/16</code> if your vehicle network uses another range. It lets the hub take time from the Pi.</p>
+    </li>
+    <li>
+      <h3>Give each dongle a name</h3>
+      <p>Plug in <b>one dongle at a time</b> and write its serial. Serials must contain letters; all-digit serials are read as a device index.</p>
+      <div class="code"><pre>cd deploy/node
+docker compose build iss-sstv
+docker compose run --rm --entrypoint rtl_eeprom iss-sstv -d 0 -s ADSB1090   <span class="c"># 1090 dongle</span>
+docker compose run --rm --entrypoint rtl_eeprom iss-sstv -d 0 -s ISSRX     <span class="c"># ISS dongle</span>
+docker compose run --rm --entrypoint rtl_eeprom iss-sstv -d 0 -s HFV4       <span class="c"># HF V4</span>
+<span class="c"># unplug and replug each one, then with all three in:</span>
+docker compose run --rm --entrypoint rtl_test iss-sstv -t</pre></div>
+      <p>If the ISS dongle is a generic one, let it warm up for ten minutes and measure its error. Put the result in <code>ISS_RTL_PPM</code>. A V4 reads close to zero.</p>
+      <div class="code"><pre>docker compose run --rm --entrypoint rtl_test iss-sstv -d ISSRX -p</pre></div>
+    </li>
+    <li>
+      <h3>Configure</h3>
+      <div class="code"><pre>cp .env.example .env
+cat /proc/sys/kernel/random/uuid    <span class="c"># paste into FEEDER_UUID</span>
+nano .env</pre></div>
+      <ul>
+        <li><code>HUB_HOST</code>: the hub container's IP address.</li>
+        <li><code>FEEDER_UUID</code>: one UUID shared by every aggregator feed.</li>
+        <li><code>MLAT_USER</code>: a public name for your station on the MLAT maps.</li>
+        <li><code>STATION_LAT</code>, <code>STATION_LON</code>: optional; used only until the GPS has a fix.</li>
+        <li>Blank any <code>FEED_*</code> line for a site you don't want to feed.</li>
+      </ul>
+    </li>
+    <li>
+      <h3>Start it</h3>
+      <div class="code"><pre>docker compose up -d --build
+docker compose ps</pre></div>
+      <p class="note">Building on a Pi 3B takes a while. You can build arm64 images on the hub with <code>docker buildx --platform linux/arm64</code> and copy them over with <code>docker save | ssh roof docker load</code>.</p>
+    </li>
+  </ol>
+</section>
+
+<!-- ================= HUB ================= -->
+<section id="hub">
+  <div class="sechead"><div class="label">Build · part 2</div><h2>Set up the hub</h2></div>
+  <ol class="steps">
+    <li>
+      <h3>Create the container</h3>
+      <p>In Proxmox, create a Debian 12 or 13 container with 2 cores, 2 GB RAM and 16 GB disk. Under <b>Options → Features</b>, enable <b>nesting</b> and <b>keyctl</b> so Docker runs inside it. If you'll add a transceiver later, make it a <b>privileged</b> container; USB device permissions are much simpler that way.</p>
+      <p>Give it a fixed IP address. That address is <code>HUB_HOST</code> on the node.</p>
+    </li>
+    <li>
+      <h3>Install Docker and configure</h3>
+      <div class="where">in the hub container</div>
+      <div class="code"><pre>apt update &amp;&amp; apt install -y curl git
+curl -fsSL https://get.docker.com | sh
+git clone https://github.com/sworrl/spectranode.git
+cd spectranode/deploy/hub
+cp .env.example .env
+nano .env</pre></div>
+      <ul>
+        <li><code>NODE_HOST</code>: the Pi's IP address.</li>
+        <li><code>VNC_PASSWORD</code>: protects the JS8Call screen on port 6080.</li>
+        <li><code>FR24KEY</code>, <code>PIAWARE_FEEDER_ID</code>: leave blank for now (step 5).</li>
+      </ul>
+    </li>
+    <li>
+      <h3>Start it</h3>
+      <div class="code"><pre>docker compose up -d --build</pre></div>
+      <p>Open <code>http://&lt;hub&gt;/</code> for the console. The overview should show the roof node's health within a minute.</p>
+    </li>
+    <li>
+      <h3>JS8Call first run</h3>
+      <p>Open <code>http://&lt;hub&gt;:6080</code>, or the console's <b>Apps</b> tab.</p>
+      <ul>
+        <li><b>Settings → General</b>: callsign and grid square. Unlicensed listeners can enter any placeholder; you won't transmit.</li>
+        <li><b>Settings → Audio</b>: input <b>SDR</b> monitor.</li>
+        <li><b>Settings → Reporting</b>: enable <b>TCP Server API</b> on port 2442 and <b>Accept TCP Requests</b>.</li>
+      </ul>
+      <p>Pick a band in the console's <b>JS8</b> tab. That retunes the roof SDR and JS8Call's dial together.</p>
+    </li>
+    <li>
+      <h3>Commercial feeders (optional)</h3>
+      <p>Flightradar24 and FlightAware need a key from each service. Follow the sign-up section of the <a href="https://github.com/sdr-enthusiasts/docker-flightradar24">docker-flightradar24</a> and <a href="https://github.com/sdr-enthusiasts/docker-piaware">docker-piaware</a> READMEs, put the keys in <code>.env</code>, then:</p>
+      <div class="code"><pre>docker compose --profile fr24 --profile piaware up -d</pre></div>
+      <p class="note">Claim a new piaware feeder at <a href="https://flightaware.com/adsb/piaware/claim">flightaware.com/adsb/piaware/claim</a>. Both run with MLAT off; their MLAT can't handle a receiver that moves.</p>
+    </li>
+  </ol>
+</section>
+
+<!-- ================= TRANSMIT ================= -->
+<section id="transmit">
+  <div class="sechead"><div class="label">Build · part 3</div><h2>Transmitting</h2></div>
+  <div class="caution" role="note"><b>You need an amateur licence to transmit.</b><span>Wait until your callsign appears in the FCC ULS database. A US Technician licence allows HF data only on 10 m, 28.000–28.300 MHz. General opens the other JS8 bands.</span></div>
+  <ol class="steps">
+    <li>
+      <h3>Pass the radio through to the hub</h3>
+      <p>Plug the radio's USB into the Proxmox host. On the host, add these lines to <code>/etc/pve/lxc/&lt;id&gt;.conf</code>, then restart the container:</p>
+      <div class="where">on the Proxmox host</div>
+      <div class="code"><pre>lxc.cgroup2.devices.allow: c 188:* rwm     <span class="c"># ttyUSB: IC-7300 CAT</span>
+lxc.cgroup2.devices.allow: c 166:* rwm     <span class="c"># ttyACM: IC-705 CAT</span>
+lxc.cgroup2.devices.allow: c 116:* rwm     <span class="c"># ALSA: rig USB audio</span>
+lxc.mount.entry: /dev/snd dev/snd none bind,optional,create=dir
+lxc.mount.entry: /dev/ttyUSB0 dev/ttyUSB0 none bind,optional,create=file</pre></div>
+      <p class="note">For an IC-705, change the last line to <code>/dev/ttyACM0 dev/ttyACM0</code>.</p>
+    </li>
+    <li>
+      <h3>Point JS8Call at the radio</h3>
+      <p>In the hub's <code>.env</code>, set <code>RIG_MODEL</code> (IC-7300 is 3073, IC-705 is 3085), <code>RIG_SERIAL_DEVICE</code> and <code>RIG_ALSA_CARD</code>. Find the card name with <code>aplay -l</code>; Icom radios show up as <code>CODEC</code>.</p>
+      <div class="code"><pre>docker compose -f docker-compose.yml -f docker-compose.rig.yml up -d</pre></div>
+      <p>In JS8Call, set Radio to <b>Hamlib NET rigctl</b> at <code>127.0.0.1:4532</code>, PTT to <b>CAT</b>, and Audio to <b>Rig-RX</b> in and <b>Rig-TX</b> out. Enter your real callsign and grid.</p>
+    </li>
+    <li>
+      <h3>Unlock transmit from the console</h3>
+      <p>Transmit is off by default. Messages typed into the console's JS8 tab, or sent over MQTT, must pass three checks:</p>
+      <ul>
+        <li><code>JS8_TX_ENABLED=true</code>.</li>
+        <li>The destination is in <code>JS8_TX_ALLOW_TO</code>, such as <code>@GHOSTNET</code>.</li>
+        <li>JS8Call's current frequency is inside <code>JS8_TX_RANGES</code>. The default is the Technician 10 m segment. The General ranges are in <code>.env.example</code>.</li>
+      </ul>
+      <div class="code"><pre>JS8_TX_ENABLED=true
+JS8_TX_ALLOW_TO=@GHOSTNET
+JS8_TX_RANGES=28000000-28300000</pre></div>
+      <div class="code"><pre>docker compose -f docker-compose.yml -f docker-compose.rig.yml up -d js8-bridge</pre></div>
+      <p class="note">Typing directly into JS8Call's own window skips these checks, like operating any radio. Leave JS8Call's AUTO and heartbeat off unless you're there to control the station.</p>
+    </li>
+  </ol>
+</section>
+
+<!-- ================= ANTENNA POINTER ================= -->
+<section id="pointer">
+  <div class="sechead"><div class="label">Optional handheld</div><h2>Antenna pointer</h2></div>
+  <p>A Pi Zero W with a small OLED that helps you aim a handheld directional antenna, such as a 2 m / 70 cm Yagi or a tape-measure Yagi. The station works out where to point and the pointer shows it. With an orientation sensor it also tells you which way to move. Set the mode and the target from the console's <b>Pointer</b> view, or with the buttons.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Mode</th><th>Shows</th><th>With the sensor</th></tr></thead>
+    <tbody>
+      <tr><td><b>SAT</b></td><td>Satellite azimuth and elevation, pass countdown, Doppler-corrected downlink.</td><td>A bullseye and "ON TGT". The buzzer speeds up as you close in.</td></tr>
+      <tr><td><b>AIR</b></td><td>An aircraft we receive: azimuth and elevation, range, altitude, type.</td><td>Same.</td></tr>
+      <tr><td><b>DF</b></td><td>Live signal level (dB over the noise floor) and the peak on a held frequency.</td><td>A sweep: turn the antenna slowly and a strength-vs-bearing plot builds up. The best bearing goes to the console map, and two sweeps from places at least 200 m apart give an estimated transmitter position.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Parts</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Part</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Raspberry Pi Zero W or Zero 2 W</td><td>Raspberry Pi OS Lite (64-bit on the Zero 2 W).</td></tr>
+      <tr><td>128x64 I2C OLED, 4 pins (VCC GND SCL SDA)</td><td>0.96" boards are SSD1306. Most 1.3" boards are SH1106 (<code>--oled sh1106</code>).</td></tr>
+      <tr><td>BNO055 9-DoF orientation board (optional)</td><td>Gives absolute heading and tilt, fused on the chip. Mount it flat on the boom with the arrow along the boom.</td></tr>
+      <tr><td>3 momentary buttons (optional)</td><td>MODE, PREV and NEXT, each to GND.</td></tr>
+      <tr><td>Active 3.3 V buzzer (optional)</td><td></td></tr>
+      <tr><td>USB power bank</td><td></td></tr>
+    </tbody>
+  </table></div>
+  <h3>Wiring (Pi header, physical pin numbers)</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Signal</th><th>Pi pin</th><th>OLED</th><th>BNO055</th><th>Buttons / buzzer</th></tr></thead>
+    <tbody>
+      <tr><td>3.3 V</td><td>1</td><td>VCC</td><td>VIN</td><td></td></tr>
+      <tr><td>GND</td><td>6, 9, 14</td><td>GND</td><td>GND</td><td>The other leg of each button, buzzer −</td></tr>
+      <tr><td>SDA (GPIO 2)</td><td>3</td><td>SDA</td><td>SDA</td><td></td></tr>
+      <tr><td>SCL (GPIO 3)</td><td>5</td><td>SCL</td><td>SCL</td><td></td></tr>
+      <tr><td>GPIO 17</td><td>11</td><td></td><td></td><td>MODE</td></tr>
+      <tr><td>GPIO 27</td><td>13</td><td></td><td></td><td>PREV</td></tr>
+      <tr><td>GPIO 22</td><td>15</td><td></td><td></td><td>NEXT (hold 1 s to start or stop a DF sweep)</td></tr>
+      <tr><td>GPIO 18</td><td>12</td><td></td><td></td><td>Buzzer + (<code>--buzzer 18</code>)</td></tr>
+    </tbody>
+  </table></div>
+  <p>The OLED and the BNO055 share the I2C bus, at addresses 0x3C and 0x28.</p>
+  <h3>Install</h3>
+  <p>Copy this repo to the Pi, then run:</p>
+  <pre><code>sudo deploy/pointer/install.sh --console http://&lt;hub-ip&gt;:8090 [--oled sh1106] [--buzzer 18]</code></pre>
+  <p>Follow the log with <code>journalctl -u spectranode-pointer -f</code>. Settings are in <code>/etc/spectranode/pointer.env</code>. To see what the OLED would show without the hardware, run <code>POINTER_CONSOLE=http://&lt;hub-ip&gt;:8090 python3 pointer/spectranode_pointer.py --preview shot</code>.</p>
+  <h3>Calibrating the heading</h3>
+  <p>The BNO055 gives a magnetic heading. Set your local magnetic declination in the Pointer view, in degrees east. West Virginia is about −9; look yours up on NOAA's declination calculator. If the sensor isn't exactly along the boom, point the antenna at something whose bearing you know, such as a satellite at its strongest signal or a known transmitter, and press <b>Set offset so heading = target az</b>. Wave the antenna in a figure eight now and then. The console shows the calibration state as <code>S G A M</code>, where 3 means fully calibrated.</p>
+</section>
+
+<!-- ================= VERIFY ================= -->
+<section id="verify">
+  <div class="sechead"><div class="label">Acceptance test</div><h2>Verify it works</h2></div>
+  <p>Work through these on the real station. Tick each one as it passes. Progress is saved in this browser.</p>
+  <div class="progress"><span id="chk-count">0 of 0</span><span class="bar"><i id="chk-bar"></i></span><button type="button" class="btn" id="chk-reset">Clear ticks</button></div>
+  <div class="checks" id="checks">
+    <fieldset><legend>Roof node</legend>
+      <label class="chk"><input type="checkbox" id="c-rtl"><span><span class="what">All three dongles found</span><span class="exp"><code>rtl_test -t</code> lists ADSB1090, ISSRX and HFV4.</span></span></label>
+      <label class="chk"><input type="checkbox" id="c-gps"><span><span class="what">GPS has a 3D fix</span><span class="exp"><code>cgps</code> shows status 3D FIX and four or more satellites used.</span></span></label>
+      <label class="chk"><input type="checkbox" id="c-chrony"><span><span class="what">Clock synced</span><span class="exp"><code>chronyc tracking</code> shows a system time offset well under 0.5 s.</span></span></label>
+      <label class="chk"><input type="checkbox" id="c-power"><span><span class="what">No under-voltage</span><span class="exp"><code>vcgencmd get_throttled</code> returns <code>throttled=0x0</code> with everything running.</span></span></label>
+      <label class="chk"><input type="checkbox" id="c-temp"><span><span class="what">Temperature OK in the pod</span><span class="exp">Console overview shows SoC temperature below 75 °C on a sunny afternoon.</span></span></label>
+    </fieldset>
+    <fieldset><legend>ADS-B</legend>
+      <label class="chk"><input type="checkbox" id="c-adsb"><span><span class="what">Aircraft on the map</span><span class="exp">tar1090 at <code>http://&lt;hub&gt;:8078</code> shows aircraft with positions.</span></span></label>
+      <label class="chk"><input type="checkbox" id="c-adsbx"><span><span class="what">ADS-B Exchange receiving</span><span class="exp"><a href="https://www.adsbexchange.com/myip/">adsbexchange.com/myip</a> shows your feed as connected.</span></span></label>
+      <label class="chk"><input type="checkbox" id="c-feeds"><span><span class="what">Other aggregators connected</span><span class="exp"><code>docker compose logs ultrafeeder</code> on the Pi shows a connection to each <code>FEED_*</code> host.</span></span></label>
+      <label class="chk"><input type="checkbox" id="c-mlat"><span><span class="what">MLAT syncs while parked</span><span class="exp">Logs show MLAT synchronised with peers once parked for a few minutes, and paused while driving.</span></span></label>
+    </fieldset>
+    <fieldset><legend>ISS</legend>
+      <label class="chk"><input type="checkbox" id="c-pass"><span><span class="what">Pass predictions look right</span><span class="exp"><code>docker compose run --rm iss-sstv passes</code> lists times that match Heavens-Above for your location.</span></span></label>
+      <label class="chk"><input type="checkbox" id="c-rec"><span><span class="what">Records a pass</span><span class="exp">State goes waiting → recording → idle across a pass; the ISS tab shows it.</span></span></label>
+      <label class="chk"><input type="checkbox" id="c-img"><span><span class="what">Decodes an image</span><span class="exp">During an ARISS SSTV event, an image appears in the console gallery. Check <a href="https://www.ariss.org/">ariss.org</a> for event dates.</span></span></label>
+    </fieldset>
+    <fieldset><legend>JS8</legend>
+      <label class="chk"><input type="checkbox" id="c-hf"><span><span class="what">SDR audio reaches JS8Call</span><span class="exp">JS8Call's waterfall shows signals around 1–2 kHz after you pick 40 m in the console.</span></span></label>
+      <label class="chk"><input type="checkbox" id="c-decode"><span><span class="what">JS8Call decodes</span><span class="exp">Activity appears in the console's JS8 tab within 15 minutes on a busy band.</span></span></label>
+      <label class="chk"><input type="checkbox" id="c-band"><span><span class="what">Band buttons retune</span><span class="exp">A band button changes both the SDR and JS8Call's dial frequency.</span></span></label>
+    </fieldset>
+    <fieldset><legend>Transmit (licensed only)</legend>
+      <label class="chk"><input type="checkbox" id="c-cat"><span><span class="what">CAT control works</span><span class="exp">Changing frequency on the radio updates JS8Call's dial.</span></span></label>
+      <label class="chk"><input type="checkbox" id="c-refuse"><span><span class="what">Gate refuses out-of-band</span><span class="exp">On 40 m as a Technician, a console send returns "outside JS8_TX_RANGES".</span></span></label>
+      <label class="chk"><input type="checkbox" id="c-tx"><span><span class="what">A real transmission goes out</span><span class="exp">On 28.078 MHz at low power, a message to @GHOSTNET is heard on another station or a web SDR.</span></span></label>
+    </fieldset>
+  </div>
+</section>
+
+<!-- ================= TROUBLESHOOTING ================= -->
+<section id="trouble">
+  <div class="sechead"><div class="label">When it doesn't</div><h2>Troubleshooting</h2></div>
+  <div>
+    <details><summary><code>usb_claim_interface error -6</code></summary><div><p>The kernel's TV-tuner driver grabbed the dongle. Check the blacklist file from node step 2, then reboot.</p></div></details>
+    <details><summary>Console shows under-voltage or throttling</summary><div><p>Raise the converter to 5.2 V, shorten the Pi's power pigtail, and make sure the dongles draw from the powered hub, not the Pi.</p></div></details>
+    <details><summary>No aircraft, or very few</summary><div><p>Check the SAW filter is between antenna and dongle, that gain is <code>auto</code>, and that the serial matches <code>ADSB1090</code>. A roof full of metal pod walls can block the antenna; mount it above the pod.</p></div></details>
+    <details><summary>MLAT never syncs</summary><div><p>MLAT needs an accurate, stationary position. Wait for a GPS fix and stay parked for a few minutes. It's normal for MLAT to pause while you drive.</p></div></details>
+    <details><summary>SSTV images are slanted or smeared</summary><div><p>The ISS dongle's frequency is off. Re-measure <code>ISS_RTL_PPM</code> after warm-up, or swap in an RTL-SDR Blog V4.</p></div></details>
+    <details><summary>JS8Call hears signals but decodes nothing</summary><div><p>JS8 needs the clock within about ±1 s. Run <code>chronyc tracking</code> on the Pi and check the hub's clock too. Also check JS8Call's audio input is the SDR monitor.</p></div></details>
+    <details><summary>"JS8Call frequency unknown, refusing"</summary><div><p>The bridge doesn't know the dial frequency yet. With the SDR, pick a band in the console. With a radio, check CAT control works in JS8Call.</p></div></details>
+    <details><summary>Radio not found in the container</summary><div><p>Check the passthrough lines on the Proxmox host. The IC-705 appears as <code>ttyACM0</code>, not <code>ttyUSB0</code>. Run <code>ls -l /dev/ttyUSB* /dev/ttyACM* /dev/snd</code> inside the container.</p></div></details>
+    <details><summary>Weak WiFi from the roof</summary><div><p>The console shows the Pi's signal in dBm. Below −75 dBm, move the router closer to the roof, or switch to a Pi 4 on 5 GHz. Metal pods block WiFi; a plastic one doesn't.</p></div></details>
+  </div>
+</section>
+
+<!-- ================= REFERENCE ================= -->
+<section id="reference">
+  <div class="sechead"><div class="label">Reference</div><h2>Ports, topics and settings</h2></div>
+  <h3>Network ports</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Where</th><th class="num">Port</th><th>Service</th><th>Used by</th></tr></thead>
+    <tbody>
+      <tr><td>node</td><td class="num">30005</td><td>ultrafeeder Beast out</td><td>hub ultrafeeder</td></tr>
+      <tr><td>node</td><td class="num">8081</td><td>iss-sstv API and images</td><td>console archive</td></tr>
+      <tr><td>node</td><td class="num">7355</td><td>hf-audio raw PCM</td><td>js8call container</td></tr>
+      <tr><td>node</td><td class="num">2947</td><td>gpsd (local only)</td><td>ultrafeeder, node-agent</td></tr>
+      <tr><td>hub</td><td class="num">80</td><td>console web UI</td><td>you</td></tr>
+      <tr><td>hub</td><td class="num">1883</td><td>mosquitto MQTT</td><td>every service</td></tr>
+      <tr><td>hub</td><td class="num">8078</td><td>tar1090 map</td><td>you, console</td></tr>
+      <tr><td>hub</td><td class="num">6080</td><td>JS8Call in the browser (noVNC)</td><td>you</td></tr>
+      <tr><td>hub</td><td class="num">8754 · 8082</td><td>FR24 status · piaware status</td><td>you</td></tr>
+      <tr><td>hub</td><td class="num">8080 · 8088–8089 · 8446 · 8999</td><td>GoATAK</td><td>TAK clients</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>MQTT topics</h3>
+  <p>Everything is under <code>spectranode/</code>. Arrows mark topics you can publish to.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Topic</th><th>Contents</th></tr></thead>
+    <tbody>
+      <tr><td><code>node/&lt;name&gt;/health</code></td><td>temperature, throttling, WiFi, load, memory, disk, SDRs</td></tr>
+      <tr><td><code>node/&lt;name&gt;/gps</code></td><td>position, satellites, moving or parked</td></tr>
+      <tr><td><code>iss/position</code></td><td>azimuth, elevation, range, sub-satellite point every 5 s</td></tr>
+      <tr><td><code>iss/pass/next</code> · <code>iss/passes</code></td><td>predictions</td></tr>
+      <tr><td><code>iss/sstv/state</code> · <code>iss/sstv/image</code></td><td>recorder state; each decoded image</td></tr>
+      <tr><td><code>iss/cmd/enable</code> ←</td><td><code>true</code> or <code>false</code></td></tr>
+      <tr><td><code>hf/state</code> · <code>hf/cmd/freq</code> ←</td><td>SDR dial and listeners; retune in Hz</td></tr>
+      <tr><td><code>js8/rx/directed</code> · <code>spot</code> · <code>activity</code></td><td>decoded JS8 traffic</td></tr>
+      <tr><td><code>js8/net/&lt;GROUP&gt;</code></td><td>traffic for watched groups such as @GHOSTNET</td></tr>
+      <tr><td><code>js8/tx</code> ←</td><td><code>{"to":"@GHOSTNET","text":"..."}</code></td></tr>
+      <tr><td><code>js8/tx/result</code> · <code>js8/tx/config</code></td><td>send result or refusal; current transmit rules</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>JS8 frequencies</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Band</th><th class="num">Dial (MHz)</th><th>US data privileges</th></tr></thead>
+    <tbody>
+      <tr><td>80 m</td><td class="num">3.578</td><td>General and up</td></tr>
+      <tr><td>40 m</td><td class="num">7.078</td><td>General and up</td></tr>
+      <tr><td>30 m</td><td class="num">10.130</td><td>General and up</td></tr>
+      <tr><td>20 m</td><td class="num">14.078</td><td>General and up</td></tr>
+      <tr><td>17 m</td><td class="num">18.104</td><td>General and up</td></tr>
+      <tr><td>15 m</td><td class="num">21.078</td><td>General and up</td></tr>
+      <tr><td>12 m</td><td class="num">24.922</td><td>General and up</td></tr>
+      <tr><td>10 m</td><td class="num">28.078</td><td>Technician and up</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+</main>
+</div>
+
+<footer>
+  <span>SpectraNode is free and open-source software by sworrl. Upstream projects (readsb, tar1090, rtl-sdr, JS8Call, Hamlib, GoATAK) run unmodified under their own licences.</span>
+  <span>The console's aircraft view uses tar1090's aircraft icons, icon tables, ICAO country ranges and flags and the tar1090-db aircraft, operator and type databases (GPL-3.0, wiedehopf and contributors; C130 icon by Peter Lowden, CC BY 4.0), copied from the station's own ultrafeeder image so nothing is fetched online.</span>
+  <span>The console's banner, weather bar and weather icons come from the author's On the 8's app (GPL-3.0), built on Matt Walsh's WeatherStar 4000+ (ws4kp, MIT) after Mike Battaglia's original. Star4000 fonts by Nick Smith; icons by Charles Abel, Nick Smith (TWCClassics) and Malek Masoud. A fan tribute with no Weather Channel logos. Licence texts ship in <code>cmd/console/web/ot8</code>.</span>
+  <span>Receive anything. Transmit only with a licence, on frequencies your licence allows.</span>
+</footer>
+</div>
+
+</body>
+</html>

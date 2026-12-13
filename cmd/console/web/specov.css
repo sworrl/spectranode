@@ -1,0 +1,53 @@
+/* Chart overlays: floor, threshold, peak, channels, readout (specov.js).
+   Line colours are tokens so the canvas follows the theme; the waterfall
+   panel is dark in both themes, so it carries its own set. */
+:root {
+  --sov-floor: #4f6070; --sov-thr: #8a3aa6; --sov-peak: #1c1d21; --sov-chan: #23845a; --sov-cross: #1c1d21; --sov-bg: rgba(245, 242, 235, .85);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --sov-floor: #9fb0c0; --sov-thr: #d08cf0; --sov-peak: #f4efe6; --sov-chan: #4cc38a; --sov-cross: #ebe6dc; --sov-bg: rgba(17, 18, 21, .82);
+} }
+:root[data-theme="dark"] {
+  --sov-floor: #9fb0c0; --sov-thr: #d08cf0; --sov-peak: #f4efe6; --sov-chan: #4cc38a; --sov-cross: #ebe6dc; --sov-bg: rgba(17, 18, 21, .82);
+}
+.wf { --sov-floor: #9fb0c0; --sov-thr: #d08cf0; --sov-peak: #f4efe6; --sov-chan: #4cc38a; --sov-cross: #ebe6dc; --sov-bg: rgba(11, 12, 14, .8); }
+
+/* legend: one row of toggles that wraps on a phone */
+.sov-leg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 6px 0; max-width: 100%; min-width: 0; }
+.sov-t { display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 2px 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel-2);
+  color: var(--muted); font: 11px var(--mono); cursor: pointer; }
+.sov-t[aria-pressed="true"] { color: var(--fg); border-color: var(--line-2); }
+.sov-t[aria-pressed="false"] .sov-sw { opacity: .3; }
+.sov-t:focus-visible { outline: none; box-shadow: var(--ring); }
+.sov-sw { display: inline-block; width: 14px; height: 0; border-top: 2px solid currentColor; }
+.sov-sw-floor { border-top: 2px dashed var(--sov-floor); }
+.sov-sw-thr { border-top: 2px dotted var(--sov-thr); }
+.sov-sw-peak { width: 0; height: 0; border: 5px solid transparent; border-top: 7px solid var(--sov-peak); border-bottom: 0; }
+.sov-sw-avg { border-top-color: var(--accent); }
+.sov-sw-hold { border-top-color: var(--accent-2); border-top-width: 1px; }
+.sov-sw-chan { height: 10px; border: 0; background: color-mix(in srgb, var(--sov-chan) 30%, transparent); border-left: 1px solid var(--sov-chan); }
+.sov-sw-occ { height: 3px; border: 0; background: var(--sov-thr); }
+.sov-sw-stats { width: 10px; height: 8px; border: 1px solid var(--muted); }
+
+/* readout: on the chart, top right; a phone gets the short version */
+.sov-read { position: absolute; top: 4px; right: 4px; max-width: min(62%, 520px); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 1px 8px;
+  padding: 2px 6px; background: var(--sov-bg); border: 1px solid color-mix(in srgb, var(--sov-floor) 35%, transparent); border-radius: var(--radius);
+  font: 10px/1.35 var(--mono); color: var(--sov-peak); pointer-events: auto; z-index: 1; }
+.sov-read[hidden] { display: none; }
+.sov-read.left { right: auto; left: 48px; justify-content: flex-start; }
+.sov-box .sov-read.left { left: 54px; }
+.sov-read span { white-space: nowrap; }
+.sov-read b { font-weight: 400; color: var(--sov-floor); }
+.wf .sov-read { color: #ebe6dc; }
+.wf-compact .sov-read { max-width: 70%; }
+.sov-box { position: relative; min-width: 0; max-width: 100%; }
+.sov-box .fx-cv { touch-action: pan-y; }
+.sov-tip { top: 4px; left: 4px; z-index: 2; max-width: calc(100% - 8px); overflow: hidden; text-overflow: ellipsis; }
+.sc-sweep { margin-top: 10px; min-width: 0; }
+@media (max-width: 430px) {
+  .sov-read { max-width: 78%; font-size: 9.5px; gap: 0 6px; }
+  .sov-t { padding: 2px 6px; font-size: 10.5px; }
+  .sov-tip { white-space: normal; }
+  .sov-box .sov-read span:nth-child(n+5) { display: none; } /* floor, threshold, peak, SNR on a phone */
+  .sov-leg { gap: 3px; }
+}

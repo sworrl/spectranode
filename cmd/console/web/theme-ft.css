@@ -1,0 +1,160 @@
+/* Skins: Rave, Retro and Unleashed, the falcontechnix.com secret modes
+   (context/ModeContext.tsx, index.css, components/webgl/ModeFX.tsx) made
+   into themes you pick instead of a 1-in-100 roll.
+   Rave: ModeFX's neon hyperdrive tunnel, drawn as a conic backdrop that
+   turns slowly. The site's 1 s hue spin and 0.5 s pulse are gone: nothing
+   here flashes, and with reduced motion nothing moves. Orbitron titles
+   with a neon glow, Inter for reading.
+   Retro: the site's retro-mode (navy, white rules, VT323, green headings)
+   over ModeFX's synthwave sun and outrun grid.
+   Unleashed: the house colours (brand-dark-bg, the green/cyan/pink/yellow
+   set) with the reviews site's glass buttons and a slow plasma.
+   Contrast: text on panels 4.5:1 or better; the backdrops sit behind
+   panels that are 88% opaque or more. */
+
+/* ---------- Rave ---------- */
+html:root[data-skin="rave"] {
+  color-scheme: dark;
+  --bg: #07010f; --panel: #140726; --panel-2: #1e0b38; --raised: #230d40;
+  --fg: #fdf4ff; --muted: #dcc0ee; --dim: #c6a2de;
+  --line: #3a1660; --line-2: #5a2490; --hairline: #3a1660; --grid: transparent;
+  --accent: #ff4fe6; --accent-fg: #1a0020; --accent-2: #00e5ff;
+  --ok: #4dff9a; --warn: #fff200; --bad: #ff6a88; --info: #00e5ff; --globe-glow: #ff4fe6; --glass-glow: rgba(255, 79, 230, .4);
+  --font: 'Inter', system-ui, sans-serif; --mono: 'Orbitron', 'Space Grotesk', sans-serif; --display: 'Orbitron', sans-serif;
+  --font-body: var(--font); --font-ui: var(--mono); --font-num: var(--display); --font-title: var(--display); --font-head: var(--display);
+  --lbl-font: 'Orbitron', sans-serif; --lbl-case: uppercase; --lbl-track: .1em;
+  --ttl-font: var(--display); --ttl-case: uppercase; --ttl-track: .08em; --ttl-weight: 900;
+  --num-weight: 700; --num-track: .02em; --num-glow: 0 0 10px rgba(255, 79, 230, .55);
+  --fs-body: 14px; --lh-body: 1.5;
+  --h2-size: 11.5px; --h2-weight: 800; --h2-case: uppercase; --h2-track: .14em; --h2-color: #fff200;
+  --text-shadow: 0 0 8px rgba(255, 242, 0, .35); --title-shadow: 0 0 8px #ff00de, 0 0 18px rgba(0, 229, 255, .6);
+  --radius-sm: 6px; --radius: 10px; --radius-lg: 14px;
+  --top-bg: #0d0320; --top-line: #3a1660; --rail-bg: rgba(13, 3, 32, .92);
+  --card-bg: rgba(20, 7, 38, .9); --card-line: rgba(255, 79, 230, .28); --card-glow: 0 0 28px -12px rgba(255, 0, 222, .55), inset 0 1px 0 rgba(255, 255, 255, .06); --head-bg: linear-gradient(90deg, rgba(255, 0, 222, .2), rgba(0, 229, 255, .08));
+  --input-bg: #0b0218; --scrim: rgba(7, 1, 15, .8); --scrim-2: rgba(7, 1, 15, .6); --popup-bg: #1e0b38; --popup-fg: #fdf4ff;
+  --screen-bg: #06010e; --screen-bg-2: #05010b; --screen-bg-3: #06010e; --screen-bg-4: #06010e; --screen-fg: #fdf4ff; --screen-fg-2: #fdf4ff; --screen-line: #5a2490;
+  --elev-2: 0 10px 24px -10px rgba(0, 0, 0, .8); --elev-3: 0 20px 48px -14px rgba(0, 0, 0, .9); --ring: 0 0 0 2px #00e5ff; --ring-c: #00e5ff;
+  --c-red: #ff6a88; --c-amber: #ffb02e; --c-sun: #fff200; --c-sky: #00e5ff; --c-green: #4dff9a; --c-blue: #7aa8ff; --c-pink: #ff4fe6;
+  --chart-1: #ff4fe6; --chart-2: #00e5ff; --chart-3: #fff200; --chart-4: #4dff9a; --chart-5: #a07aff; --chart-6: #ff8a3d;
+  --wf-stops: 0 #05010b, .22 #2a0050, .4 #6a00a8, .55 #ff00de, .68 #00e5ff, .82 #fff200, .93 #ffffff, 1 #ffffff;
+  --map-filter: hue-rotate(250deg) saturate(1.6) brightness(.8);
+  --ot8-purple: #12042a; --ot8-blue: #1e0b38; --ot8-blue-2: #240d44; --ot8-edge: #ff4fe6;
+  --ot8-band: linear-gradient(90deg, #a0009a, #3a0a7a); --ot8-col: linear-gradient(180deg, #3a0a7a, #1e0b38); --ot8-col-night: linear-gradient(180deg, #24064a, #10031f);
+  --ot8-yellow: #fff200; --ot8-hi: #fff200; --ot8-lo: #00e5ff; --ot8-shadow: 0 0 6px rgba(255, 0, 222, .8), 1px 1px 0 #000;
+  --ot8-font: 'Orbitron', var(--mono); --ot8-small: 'Inter', var(--font); --ot8-large: 'Orbitron', var(--display);
+}
+html:root[data-skin="rave"] body { background: #07010f; }
+html:root[data-skin="rave"] body::before { content: ""; position: fixed; inset: -50vmax; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, transparent 0 4%, rgba(7, 1, 15, .55) 18%, #07010f 46%),
+    repeating-conic-gradient(from 0deg at 50% 50%, #ff00de 0 7deg, #2a0050 7deg 12deg, #00e5ff 12deg 19deg, #12002a 19deg 24deg, #fff200 24deg 28deg, #2a0050 28deg 36deg); opacity: .55; }
+@media (prefers-reduced-motion: no-preference) { html:root[data-skin="rave"] body::before { animation: ft-spin 90s linear infinite; } }
+@keyframes ft-spin { to { transform: rotate(360deg); } }
+html:root[data-skin="rave"] .card > h2:first-child, html:root[data-skin="rave"] .card > .row.between:first-child h2 { color: #fff200; }
+html:root[data-skin="rave"] nav.rail a.on { color: #fff; border-left-color: #ff4fe6; background: linear-gradient(90deg, rgba(255, 0, 222, .28), transparent); }
+html:root[data-skin="rave"] nav.rail a.on svg { color: #00e5ff; }
+html:root[data-skin="rave"] .btn.primary { background-color: #ff4fe6; border-color: #ff4fe6; }
+html:root[data-skin="rave"] .brand span { background: linear-gradient(90deg, #ff4fe6, #00e5ff, #fff200); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+
+/* ---------- Retro ---------- */
+html:root[data-skin="retro"] {
+  color-scheme: dark;
+  --bg: #12002a; --panel: #000080; --panel-2: #0000a8; --raised: #00009a;
+  --fg: #ffffff; --muted: #d0d6ff; --dim: #b8c0ff;
+  --line: #4a4ac8; --line-2: #8a8ae8; --hairline: #4a4ac8; --grid: transparent;
+  --accent: #00ff00; --accent-fg: #000040; --accent-2: #ff6ae0;
+  --ok: #00ff00; --warn: #ffff55; --bad: #ff7a7a; --info: #55ffff; --globe-glow: #ff6ae0;
+  --font: 'VT323 UI', 'VT323', monospace; --mono: 'VT323 UI', 'VT323', monospace; --display: 'VT323 UI', 'VT323', monospace;
+  --font-body: var(--font); --font-ui: var(--mono); --font-num: var(--display); --font-title: var(--display); --font-head: var(--display);
+  --lbl-font: var(--mono); --lbl-case: uppercase; --lbl-track: .06em;
+  --ttl-font: var(--display); --ttl-case: uppercase; --ttl-track: .06em; --ttl-weight: 400;
+  --num-weight: 400; --num-track: .02em; --font-read: var(--font);
+  --fs-body: 15px; --lh-body: 1.3;
+  --h2-size: 18px; --h2-weight: 400; --h2-case: uppercase; --h2-track: .06em; --h2-color: #00ff00;
+  --text-shadow: 1px 1px 0 #000; --title-shadow: 2px 2px 0 #000;
+  --glow: 2px 2px 0 #000, 0 0 8px rgba(0, 255, 0, .35);
+  --radius-sm: 0; --radius: 0; --radius-lg: 0;
+  --top-bg: #000060; --top-line: #ffffff; --rail-bg: rgba(0, 0, 96, .94);
+  --card-bg: #000080; --card-line: #ffffff; --card-glow: inset 0 0 10px #000; --head-bg: #0000a8;
+  --input-bg: #000040; --scrim: rgba(10, 0, 30, .8); --scrim-2: rgba(10, 0, 30, .6); --popup-bg: #0000a8; --popup-fg: #fff;
+  --screen-bg: #000030; --screen-bg-2: #000020; --screen-bg-3: #000030; --screen-bg-4: #000030; --screen-fg: #ffffff; --screen-fg-2: #ffffff; --screen-line: #8a8ae8;
+  --elev-2: 4px 4px 0 rgba(0, 0, 0, .55); --elev-3: 6px 6px 0 rgba(0, 0, 0, .6); --ring: 0 0 0 2px #ffff55; --ring-c: #ffff55;
+  --c-red: #ff7a7a; --c-amber: #ffff55; --c-sun: #ffff55; --c-sky: #55ffff; --c-green: #00ff00; --c-blue: #8ab4ff; --c-pink: #ff6ae0;
+  --cat-station: #ffff55; --cat-amateur: #55ffff; --cat-weather: #8ab4ff; --cat-visual: #ff6ae0; --cat-other: #d0d6ff;
+  --chart-1: #00ff00; --chart-2: #55ffff; --chart-3: #ff6ae0; --chart-4: #ffff55; --chart-5: #ff9a3d; --chart-6: #ffffff;
+  --wf-stops: 0 #000020, .22 #1a0050, .4 #741a6c, .55 #ff2a8a, .68 #00e5ff, .82 #ffd319, 1 #ffffff;
+  --map-filter: hue-rotate(200deg) saturate(1.4) brightness(.75) contrast(1.1);
+  --ot8-purple: #000060; --ot8-blue: #000080; --ot8-blue-2: #0000a0; --ot8-edge: #ffffff;
+  --ot8-band: linear-gradient(90deg, #741a6c, #2a0640); --ot8-col: linear-gradient(180deg, #0000c0, #000080); --ot8-col-night: linear-gradient(180deg, #000080, #000040);
+  --ot8-yellow: #00ff00; --ot8-hi: #ffff55; --ot8-lo: #55ffff; --ot8-shadow: 2px 2px 0 #000;
+  --ot8-font: 'VT323 UI', var(--mono); --ot8-small: 'VT323 UI', var(--mono); --ot8-large: 'VT323', var(--display);
+}
+/* ModeFX sceneRetro: dusk sky, banded sun, cyan grid running to the horizon */
+html:root[data-skin="retro"] body { background: linear-gradient(180deg, #12002a 0%, #2a0640 30%, #4a0b5e 50%, #741a6c 61%, #0b0b2a 61.2%, #05051a 100%) fixed; }
+html:root[data-skin="retro"] body::before { content: ""; position: fixed; z-index: -1; pointer-events: none; left: 50%; top: 61vh; width: min(52vw, 520px); aspect-ratio: 1; transform: translate(-50%, -62%);
+  border-radius: 50%; background: linear-gradient(180deg, #ffd319 0%, #ff8a3d 45%, #ff2a8a 80%);
+  -webkit-mask: linear-gradient(180deg, #000 0 52%, transparent 52% 55%, #000 55% 63%, transparent 63% 67%, #000 67% 73%, transparent 73% 78%, #000 78% 83%, transparent 83% 89%, #000 89% 93%, transparent 93%);
+  mask: linear-gradient(180deg, #000 0 52%, transparent 52% 55%, #000 55% 63%, transparent 63% 67%, #000 67% 73%, transparent 73% 78%, #000 78% 83%, transparent 83% 89%, #000 89% 93%, transparent 93%); }
+html:root[data-skin="retro"] .shell::before { content: ""; position: fixed; z-index: -1; pointer-events: none; left: -50vw; right: -50vw; top: 61vh; height: 80vh; transform-origin: 50% 0; transform: perspective(26vh) rotateX(62deg);
+  background: repeating-linear-gradient(90deg, rgba(0, 255, 220, .55) 0 2px, transparent 2px 60px), repeating-linear-gradient(180deg, rgba(0, 255, 220, .55) 0 2px, transparent 2px 46px);
+  -webkit-mask: linear-gradient(180deg, rgba(0, 0, 0, .25), #000 40%); mask: linear-gradient(180deg, rgba(0, 0, 0, .25), #000 40%); }
+html:root[data-skin="retro"] .card { border-width: 2px; }
+html:root[data-skin="retro"] .card > h2:first-child, html:root[data-skin="retro"] .card > .row.between:first-child, html:root[data-skin="retro"] .card > .rc-head:first-child { border-bottom: 2px solid #fff; }
+html:root[data-skin="retro"] .card > h2:first-child, html:root[data-skin="retro"] .card > .row.between:first-child h2 { color: #00ff00; }
+html:root[data-skin="retro"] :is(.tiles, .ot8-bar, #wx-fc, .ot8-alm) { border: 2px solid #fff; box-shadow: inset 0 0 10px #000; }
+html:root[data-skin="retro"] .tile .v { font-size: 42px; }
+html:root[data-skin="retro"] nav.rail a { font-size: 17px; }
+html:root[data-skin="retro"] nav.rail a.on { color: #00ff00; border-left-color: #00ff00; background: #0000a8; }
+html:root[data-skin="retro"] .navgrp { font-size: 14px; color: #ff6ae0; }
+html:root[data-skin="retro"] .btn { border: 2px solid #fff; background: #0000a8; color: #fff; }
+html:root[data-skin="retro"] .btn.primary { background: #00ff00; color: #000040; border-color: #fff; }
+html:root[data-skin="retro"] .seg { border: 2px solid #fff; }
+html:root[data-skin="retro"] .seg button.on { background: #00ff00; color: #000040; box-shadow: none; }
+html:root[data-skin="retro"] .tbl th { color: #00ff00; }
+
+/* ---------- Unleashed ---------- */
+html:root[data-skin="unleashed"] {
+  color-scheme: dark;
+  --bg: #111827; --panel: #1f2937; --panel-2: #273445; --raised: #2b3a4e;
+  --fg: #f9fafb; --muted: #b7bfcb; --dim: #a3acb9;
+  --line: #374151; --line-2: #4b5563; --hairline: #374151; --grid: rgba(255, 255, 255, .02);
+  --accent: #22d3ee; --accent-fg: #062a33; --accent-2: #4ade80;
+  --ok: #4ade80; --warn: #fbbf24; --bad: #f87171; --info: #60a5fa; --globe-glow: #22d3ee; --glass-glow: rgba(34, 211, 238, .32);
+  --font: 'Inter', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace; --display: 'Space Grotesk', 'Inter', sans-serif;
+  --font-body: var(--font); --font-ui: var(--mono); --font-num: var(--display); --font-title: var(--display); --font-head: var(--display);
+  --lbl-font: var(--mono); --lbl-case: uppercase; --lbl-track: .07em;
+  --ttl-font: var(--display); --ttl-case: none; --ttl-track: -.01em; --ttl-weight: 700;
+  --num-weight: 700; --num-track: -.01em;
+  --fs-body: 14px; --lh-body: 1.5;
+  --h2-size: 15px; --h2-weight: 700; --h2-case: none; --h2-track: -.01em; --h2-color: #f9fafb;
+  --text-shadow: none; --title-shadow: none;
+  --radius-sm: 6px; --radius: 9px; --radius-lg: 14px;
+  --top-bg: #111827; --top-line: #374151; --rail-bg: rgba(17, 24, 39, .94);
+  --card-bg: rgba(31, 41, 55, .92); --card-line: #374151; --card-glow: 0 10px 30px -14px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .05); --head-bg: transparent;
+  --input-bg: #111827; --scrim: rgba(10, 14, 24, .78); --scrim-2: rgba(10, 14, 24, .58); --popup-bg: #273445; --popup-fg: #f9fafb;
+  --screen-bg: #0b1120; --screen-bg-2: #080d1a; --screen-bg-3: #0b1120; --screen-bg-4: #0b1120; --screen-fg: #f9fafb; --screen-fg-2: #f9fafb; --screen-line: #4b5563;
+  --elev-2: 0 8px 22px -10px rgba(0, 0, 0, .7); --elev-3: 0 20px 48px -16px rgba(0, 0, 0, .85); --ring: 0 0 0 2px #22d3ee;
+  --c-red: #f87171; --c-amber: #fbbf24; --c-sun: #fde047; --c-sky: #22d3ee; --c-green: #4ade80; --c-blue: #60a5fa; --c-pink: #ec4899;
+  --chart-1: #22d3ee; --chart-2: #4ade80; --chart-3: #ec4899; --chart-4: #fbbf24; --chart-5: #60a5fa; --chart-6: #a78bfa;
+  --wf-stops: 0 #0b1120, .22 #102a43, .4 #0e7490, .55 #22d3ee, .68 #4ade80, .8 #fbbf24, .92 #ec4899, 1 #ffffff;
+  --map-filter: saturate(1.15);
+  --ot8-purple: #0b1120; --ot8-blue: #1f2937; --ot8-blue-2: #253244; --ot8-edge: #22d3ee;
+  --ot8-band: linear-gradient(90deg, #0e7490, #6d28d9); --ot8-col: linear-gradient(180deg, #2b3a4e, #172030); --ot8-col-night: linear-gradient(180deg, #1c2638, #0d1422);
+  --ot8-yellow: #fde047; --ot8-hi: #fbbf24; --ot8-lo: #67e8f9; --ot8-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+  --ot8-font: 'Space Grotesk', var(--font); --ot8-small: var(--font); --ot8-large: 'Space Grotesk', var(--display);
+}
+/* ModeFX sceneUnleashed as colour fields drifting behind the panels */
+html:root[data-skin="unleashed"] body { background: #111827; background-image: linear-gradient(rgba(255, 255, 255, .02) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .02) 1px, transparent 1px); background-size: 20px 20px; }
+html:root[data-skin="unleashed"] body::before { content: ""; position: fixed; inset: -30vmax; z-index: -1; pointer-events: none; opacity: .32;
+  background: radial-gradient(28vmax 22vmax at 30% 35%, #22d3ee, transparent 70%), radial-gradient(26vmax 20vmax at 70% 30%, #ec4899, transparent 70%),
+    radial-gradient(30vmax 24vmax at 60% 70%, #4ade80, transparent 70%), radial-gradient(22vmax 18vmax at 35% 72%, #fbbf24, transparent 70%); }
+@media (prefers-reduced-motion: no-preference) { html:root[data-skin="unleashed"] body::before { animation: ft-spin 140s linear infinite; } }
+html:root[data-skin="unleashed"] .card > h2:first-child, html:root[data-skin="unleashed"] .card > .row.between:first-child, html:root[data-skin="unleashed"] .card > .rc-head:first-child { border-bottom-color: transparent; padding-top: 13px; }
+html:root[data-skin="unleashed"] .brand span { background: linear-gradient(45deg, #4ade80, #22d3ee); -webkit-background-clip: text; background-clip: text; color: transparent; }
+html:root[data-skin="unleashed"] nav.rail a.on { border-left-color: #22d3ee; background: rgba(34, 211, 238, .1); }
+html:root[data-skin="unleashed"] .btn.primary { background-color: #22d3ee; border-color: #22d3ee; }
+
+@media (prefers-contrast: more) {
+  html:root:is([data-skin="rave"], [data-skin="unleashed"]) body::before { display: none; }
+  html:root[data-skin="rave"] { --title-shadow: none; --num-glow: none; --text-shadow: none; --card-bg: #140726; }
+  html:root[data-skin="unleashed"] { --card-bg: #1f2937; }
+}

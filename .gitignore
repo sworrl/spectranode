@@ -1,0 +1,41 @@
+# Local secrets and runtime state
+.env
+*.env
+!*.env.example
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# Build artifacts and binaries
+/iss-sstv
+/js8-bridge
+/scanner
+/console
+/usbctl
+/freqdb
+/hf-audio
+/loranode
+/node-agent
+/rfpath
+/sat-tracker
+/satstack
+/tripdb
+*.test
+*.out
+*.bin
+*.tmp
+
+# Media / captures
+*.wav
+*.flac
+*.iq
+*.cu8
+
+# Tooling / IDE / PlatformIO
+.claude/
+.pio/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

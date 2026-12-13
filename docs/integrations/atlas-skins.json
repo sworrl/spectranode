@@ -1,0 +1,257 @@
+{
+ "_about": "SpectraNode console skins (html[data-skin]) for atlas themed styles. Colours are the picker swatch: desktop (page background), panel, header bar, accent. The console requests atlas style 'sn-<id>' when atlas lists it in /api/layers themes, else 'dark'/'light' by scheme. Generated from cmd/console/web/theme.js.",
+ "default": "ot8",
+ "request_style_id": "skin-<skin id> (skin-<id>-light for light schemes), else sn-<id>, else dark|light",
+ "skins": [
+  {
+   "id": "ot8",
+   "name": "On the 8's",
+   "scheme": "dark",
+   "desktop": "#241062",
+   "panel": "#212859",
+   "header": "#b05a08",
+   "accent": "#ffe14a",
+   "blurb": "WeatherStar blue panels and the 8’s type, after the 80s and 90s local forecast."
+  },
+  {
+   "id": "classic",
+   "name": "Classic",
+   "scheme": "follows light/dark",
+   "desktop": "#111215",
+   "panel": "#17181c",
+   "header": "#1d1f24",
+   "accent": "#f2a33a",
+   "blurb": "The original SpectraNode instrument panel."
+  },
+  {
+   "id": "w95",
+   "name": "Windows 95",
+   "scheme": "light",
+   "desktop": "#008080",
+   "panel": "#c0c0c0",
+   "header": "#000080",
+   "accent": "#000080",
+   "blurb": "Grey 3D chrome, navy title bars, a teal desktop and the taskbar on top."
+  },
+  {
+   "id": "w98",
+   "name": "Windows 98",
+   "scheme": "light",
+   "desktop": "#008080",
+   "panel": "#c0c0c0",
+   "header": "linear-gradient(90deg,#000080,#1084d0)",
+   "accent": "#1084d0",
+   "blurb": "The 95 chrome with navy to blue title gradients."
+  },
+  {
+   "id": "wme",
+   "name": "Windows Me",
+   "scheme": "light",
+   "desktop": "#3a6ea5",
+   "panel": "#d4d0c8",
+   "header": "linear-gradient(90deg,#0a246a,#a6caf0)",
+   "accent": "#0a246a",
+   "blurb": "Warmer grey, blue-grey desktop and Tahoma-style type."
+  },
+  {
+   "id": "wxp",
+   "name": "Windows XP",
+   "scheme": "light",
+   "desktop": "linear-gradient(180deg,#3e86e8 55%,#6fb63f 56%)",
+   "panel": "#ece9d8",
+   "header": "linear-gradient(180deg,#2a6ef0,#0039a8)",
+   "accent": "#3d953d",
+   "blurb": "Luna blue, the green Start button, task-pane cards on a rolling hill."
+  },
+  {
+   "id": "rave",
+   "name": "Rave",
+   "scheme": "dark",
+   "desktop": "conic-gradient(#ff00de,#00e5ff,#fff200,#ff00de)",
+   "panel": "#140726",
+   "header": "#2a0a4a",
+   "accent": "#ff4fe6",
+   "blurb": "Neon tunnel light that drifts round the colour wheel. Slow, never a strobe."
+  },
+  {
+   "id": "retro",
+   "name": "Retro",
+   "scheme": "dark",
+   "desktop": "linear-gradient(180deg,#2a0640,#741a6c 60%,#0b0b2a 61%)",
+   "panel": "#000080",
+   "header": "#000060",
+   "accent": "#00ff00",
+   "blurb": "VT323 on navy, green headings, a synthwave sun and grid behind."
+  },
+  {
+   "id": "unleashed",
+   "name": "Unleashed",
+   "scheme": "dark",
+   "desktop": "conic-gradient(#22d3ee,#4ade80,#ec4899,#fbbf24,#22d3ee)",
+   "panel": "#1f2937",
+   "header": "#111827",
+   "accent": "#22d3ee",
+   "blurb": "Slate with cyan, green and pink, glass buttons and a slowly drifting plasma."
+  },
+  {
+   "id": "vhs",
+   "name": "VHS Red",
+   "scheme": "dark",
+   "desktop": "#0d0d14",
+   "panel": "#161625",
+   "header": "#160020",
+   "accent": "#e74c3c",
+   "blurb": "Found footage: tape-deck OSD type with a colour split, red tally."
+  },
+  {
+   "id": "deep",
+   "name": "Deep Dive",
+   "scheme": "dark",
+   "desktop": "#020a10",
+   "panel": "#081828",
+   "header": "#0e2030",
+   "accent": "#00bcd4",
+   "blurb": "Ocean dark with sonar cyan and HUD lettering."
+  },
+  {
+   "id": "phosphor",
+   "name": "Phosphor (amber)",
+   "scheme": "dark",
+   "desktop": "#0c0800",
+   "panel": "#181000",
+   "header": "#221800",
+   "accent": "#ffb84d",
+   "blurb": "Amber CRT terminal: IBM Plex Mono, glow and scanlines."
+  },
+  {
+   "id": "matrix",
+   "name": "Matrix (green)",
+   "scheme": "dark",
+   "desktop": "#000200",
+   "panel": "#050e05",
+   "header": "#081408",
+   "accent": "#00ff41",
+   "blurb": "Green phosphor on black, Share Tech Mono."
+  },
+  {
+   "id": "midnight",
+   "name": "Midnight",
+   "scheme": "dark",
+   "desktop": "#06001a",
+   "panel": "#0e0628",
+   "header": "#160a38",
+   "accent": "#a78bfa",
+   "blurb": "Synthwave violet under a star field, chrome-lettered titles."
+  },
+  {
+   "id": "ghost",
+   "name": "Ghost",
+   "scheme": "dark",
+   "desktop": "#040404",
+   "panel": "#0e0e0e",
+   "header": "#1a1a1a",
+   "accent": "#d0d0d0",
+   "blurb": "Static noise and typewritten case notes, every line doubled."
+  },
+  {
+   "id": "nbvs-dark",
+   "name": "Graphite",
+   "scheme": "dark",
+   "desktop": "#2a2a2a",
+   "panel": "#3a3a3a",
+   "header": "#4a4a4a",
+   "accent": "#ef4444",
+   "blurb": "Soft charcoal greys with a red accent and plain Inter type."
+  },
+  {
+   "id": "nbvs-light",
+   "name": "Paper",
+   "scheme": "light",
+   "desktop": "#f9fafb",
+   "panel": "#ffffff",
+   "header": "#f3f4f6",
+   "accent": "#dc2626",
+   "blurb": "White paper, grey rules and a red accent."
+  },
+  {
+   "id": "aurora",
+   "name": "Aurora",
+   "scheme": "dark",
+   "desktop": "linear-gradient(160deg,#030618,#0b3a4a 50%,#2a1a5a)",
+   "panel": "#080e28",
+   "header": "#0e1638",
+   "accent": "#00e5ff",
+   "blurb": "Shifting curtains of light over navy, soft rounded type."
+  },
+  {
+   "id": "ember",
+   "name": "Ember",
+   "scheme": "dark",
+   "desktop": "#100800",
+   "panel": "#1e1000",
+   "header": "#2a1600",
+   "accent": "#ff6b00",
+   "blurb": "Slow burn: coal browns, orange glow, condensed display type."
+  },
+  {
+   "id": "prism",
+   "name": "Prism",
+   "scheme": "dark",
+   "desktop": "conic-gradient(#ff00ea,#7a5cff,#00e5ff,#ffe14a,#ff00ea)",
+   "panel": "#0e0018",
+   "header": "#160028",
+   "accent": "#ff4ff0",
+   "blurb": "Full spectrum: magenta glass with rainbow-edged titles."
+  },
+  {
+   "id": "sat-cyan",
+   "name": "Cyan",
+   "scheme": "dark",
+   "desktop": "#0c0a09",
+   "panel": "#1c1917",
+   "header": "#292524",
+   "accent": "#22d3ee",
+   "blurb": "Stone black with cyan and amber."
+  },
+  {
+   "id": "sat-crimson",
+   "name": "Crimson",
+   "scheme": "dark",
+   "desktop": "#0c0a09",
+   "panel": "#1c1917",
+   "header": "#292524",
+   "accent": "#f43f5e",
+   "blurb": "Stone black with rose and amber."
+  },
+  {
+   "id": "sat-emerald",
+   "name": "Emerald",
+   "scheme": "dark",
+   "desktop": "#0c0a09",
+   "panel": "#1c1917",
+   "header": "#292524",
+   "accent": "#34d399",
+   "blurb": "Stone black with emerald and silver."
+  },
+  {
+   "id": "sat-rainbow",
+   "name": "Rainbow",
+   "scheme": "dark",
+   "desktop": "#0c0a09",
+   "panel": "#1c1917",
+   "header": "linear-gradient(90deg,#ef4444,#f59e0b,#eab308,#22c55e,#3b82f6,#8b5cf6)",
+   "accent": "#3b82f6",
+   "blurb": "Stone black, every chart series a colour of the rainbow."
+  },
+  {
+   "id": "wm",
+   "name": "Night Trail",
+   "scheme": "dark",
+   "desktop": "#0a0a0f",
+   "panel": "#15151f",
+   "header": "#1a1a24",
+   "accent": "#5865f2",
+   "blurb": "Deep navy with indigo glow over a contour-map pattern, soft corners."
+  }
+ ]
+}
