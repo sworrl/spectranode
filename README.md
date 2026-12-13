@@ -1,6 +1,35 @@
 # SpectraNode
 
+![SpectraNode Home Console](docs/screenshots/01-overview-home.png)
+
 Self-hosted RF automation and signal console for a home or mobile station. RTL-SDR dongles, HF rigs, and LoRa boards feed static Go services over MQTT into one web UI, GoATAK, and flight or sensor feeds. All custom code is pure Go with no CGO. Upstream tools (readsb, tar1090, dump978-fa, rtl-sdr, rtl_433, rtlamr, JS8Call, Hamlib, SatDump, GoATAK) run stock behind their own APIs and CLIs.
+
+## Screenshots
+
+### Offline NOAA Weather Radio & SAME Alert Decoder
+![SpectraNode WeatherStar View](docs/screenshots/02-weather-weatherstar.png)
+
+Parses current conditions, wind, humidity, dew point, pressure trend, and multi-day forecasts straight off NOAA Weather Radio broadcasts (zero internet required), paired with a live SAME alert header and 1050 Hz alarm-tone watcher.
+
+### Radios, DSP Cleanup & Proxmox USB Recovery
+![SpectraNode Radios and RF Diagnostics](docs/screenshots/03-radios-diagnostics.png)
+
+Live status across every SDR, online IQ DC/imbalance correction, impulse noise blanking, spur tracking, per-radio RF/antenna health checks, and host-side USB recovery controls backed by `spectranode-usbctl`.
+
+### Sky & Satellite Pass Tracking
+![SpectraNode Sky and Satellites](docs/screenshots/04-sky-satellites.png)
+
+SGP4 ground-track map, polar overhead sky plot with DEM terrain skyline mask, live Doppler/azimuth/elevation tables, and automated pass scheduling for ISS SSTV, Meteor-M2 LRPT, and amateur satellites.
+
+### Channelized Voice Watch & Scanner
+![SpectraNode Scanner and Workers](docs/screenshots/05-scanner.png)
+
+Polyphase filter bank watching FRS, GMRS, and terrain-reachable ham repeaters simultaneously with Whisper transcription, hop-math telemetry, and per-SDR worker state.
+
+### ISM, Utility & Vehicle TPMS Sensors
+![SpectraNode Sensors and TPMS](docs/screenshots/06-sensors-tpms.png)
+
+Runs `rtl_433` and `rtlamr` over the shared `rtl_tcp` session to track nearby weather stations, utility meters, security sensors, and custom vehicle tire-pressure layouts with low/high pressure alerts.
 
 ```
  RF NODE (Pi / Debian VM)                            HUB (Docker / LXC / same box)
