@@ -177,7 +177,7 @@ go test ./...
 
 ## License
 
-GPL-3.0. See [LICENSE](LICENSE).
+AGPL-3.0. See [LICENSE](LICENSE).
 
 ## Credits
 
